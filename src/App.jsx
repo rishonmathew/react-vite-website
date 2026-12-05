@@ -36,7 +36,8 @@ export default function App() {
     trackPageView(location.pathname)
   }, [location.pathname])
 
-  const isStaff = location.pathname.startsWith('/admin') || location.pathname.startsWith('/login')
+  const isAdmin = location.pathname.startsWith('/admin')
+  const isLogin = location.pathname.startsWith('/login')
 
   const routes = (
     <Suspense fallback={<PageFallback />}>
@@ -66,7 +67,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <ScrollToTop />
-      {isStaff ? <div className="theme-dark min-h-screen">{routes}</div> : <Layout>{routes}</Layout>}
+      {isAdmin ? routes : isLogin ? <div className="theme-dark min-h-screen">{routes}</div> : <Layout>{routes}</Layout>}
     </MotionConfig>
   )
 }

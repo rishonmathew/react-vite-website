@@ -7,6 +7,14 @@ import Spinner from '../assets/components/Spinner'
 import DatePicker from '../assets/components/DatePicker'
 import supabase from '../assets/lib/supabaseClient'
 import { site } from '../data/site'
+import { checkPhone, checkEmail, checkText, submitErrorMessage } from '../assets/lib/validate'
+
+// First problem in the form, as [field id, message]; focuses that field
+function firstProblem(checks) {
+  const hit = checks.find(([, msg]) => msg)
+  if (hit) document.getElementById(hit[0])?.focus()
+  return hit ? hit[1] : ''
+}
 
 const emptyForm = {
   first_name: '',
@@ -107,12 +115,30 @@ export default function Booking() {
       showStatus({ type: 'error', message: 'Please pick a day and a time for your call.' })
       return
     }
+    const problem = firstProblem([
+      ['first_name', checkText(formData.first_name, 'first name', { max: 100 })],
+      ['last_name', checkText(formData.last_name, 'last name', { max: 100 })],
+      ['email', checkEmail(formData.email)],
+      ['phone', checkPhone(formData.phone)],
+      ['topic', checkText(formData.topic, 'note', { min: 0, max: 1800 })],
+    ])
+    if (problem) {
+      showStatus({ type: 'error', message: problem })
+      return
+    }
     setLoading(true)
     setStatus({ type: '', message: '' })
     try {
       // Chosen topic chips go on the first line of the topic, followed by anything typed
       const topic = [picked.join(', ') || 'Not sure yet', formData.topic.trim()].filter(Boolean).join('\n')
-      const { error } = await supabase.from('bookings').insert([{ ...formData, topic }])
+      const { error } = await supabase.from('bookings').insert([{
+        ...formData,
+        first_name: formData.first_name.trim(),
+        last_name: formData.last_name.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+        topic,
+      }])
       if (error) throw error
       showStatus({
         type: 'success',
@@ -123,7 +149,7 @@ export default function Booking() {
       setOtherDay(false)
     } catch (error) {
       console.error('Booking error:', error)
-      showStatus({ type: 'error', message: `Something went wrong sending your request. Please try again, or call us on ${site.phone}.` })
+      showStatus({ type: 'error', message: submitErrorMessage(error, site.phone) })
     } finally {
       setLoading(false)
     }

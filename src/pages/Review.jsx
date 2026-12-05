@@ -4,6 +4,15 @@ import PageHero from '../assets/components/PageHero'
 import FormStatus from '../assets/components/FormStatus'
 import Spinner from '../assets/components/Spinner'
 import supabase from '../assets/lib/supabaseClient'
+import { site } from '../data/site'
+import { checkEmail, checkText, submitErrorMessage } from '../assets/lib/validate'
+
+// First problem in the form, as [field id, message]; focuses that field
+function firstProblem(checks) {
+  const hit = checks.find(([, msg]) => msg)
+  if (hit) document.getElementById(hit[0])?.focus()
+  return hit ? hit[1] : ''
+}
 
 const emptyForm = { name: '', email: '', rating: 5, message: '' }
 const ratingWords = ['', 'Poor', 'Fair', 'Good', 'Great', 'Excellent']
@@ -18,16 +27,25 @@ export default function Review() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    const problem = firstProblem([
+      ['name', checkText(formData.name, 'name', { max: 80 })],
+      ['email', formData.email.trim() ? checkEmail(formData.email) : ''],
+      ['message', checkText(formData.message, 'review', { max: 2000 })],
+    ])
+    if (problem) {
+      setStatus({ type: 'error', message: problem })
+      return
+    }
     setLoading(true)
     setStatus({ type: '', message: '' })
     try {
-      const { error } = await supabase.from('testimonials').insert([formData])
+      const { error } = await supabase.from('testimonials').insert([{ ...formData, name: formData.name.trim(), email: formData.email.trim() || null, message: formData.message.trim() }])
       if (error) throw error
       setStatus({ type: 'success', message: 'Thank you! Your review will appear on the site once it has been checked.' })
       setFormData(emptyForm)
     } catch (error) {
       console.error('Review error:', error)
-      setStatus({ type: 'error', message: 'Your review could not be sent. Please try again in a moment.' })
+      setStatus({ type: 'error', message: submitErrorMessage(error, site.phone) })
     } finally {
       setLoading(false)
     }

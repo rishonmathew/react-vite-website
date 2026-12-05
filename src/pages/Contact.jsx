@@ -6,6 +6,14 @@ import FormStatus from '../assets/components/FormStatus'
 import Spinner from '../assets/components/Spinner'
 import supabase from '../assets/lib/supabaseClient'
 import { site } from '../data/site'
+import { checkEmail, checkText, submitErrorMessage } from '../assets/lib/validate'
+
+// First problem in the form, as [field id, message]; focuses that field
+function firstProblem(checks) {
+  const hit = checks.find(([, msg]) => msg)
+  if (hit) document.getElementById(hit[0])?.focus()
+  return hit ? hit[1] : ''
+}
 
 const emptyForm = { name: '', email: '', message: '' }
 
@@ -18,16 +26,25 @@ export default function Contact() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    const problem = firstProblem([
+      ['name', checkText(formData.name, 'name', { max: 120 })],
+      ['email', checkEmail(formData.email)],
+      ['message', checkText(formData.message, 'message', { max: 5000 })],
+    ])
+    if (problem) {
+      setStatus({ type: 'error', message: problem })
+      return
+    }
     setLoading(true)
     setStatus({ type: '', message: '' })
     try {
-      const { error } = await supabase.from('contacts').insert([formData])
+      const { error } = await supabase.from('contacts').insert([{ name: formData.name.trim(), email: formData.email.trim(), message: formData.message.trim() }])
       if (error) throw error
       setStatus({ type: 'success', message: 'Thanks, your message is in. We reply to every enquiry within one business day.' })
       setFormData(emptyForm)
     } catch (error) {
       console.error('Contact error:', error)
-      setStatus({ type: 'error', message: `Something went wrong sending your message. Please try again, or call us on ${site.phone}.` })
+      setStatus({ type: 'error', message: submitErrorMessage(error, site.phone) })
     } finally {
       setLoading(false)
     }

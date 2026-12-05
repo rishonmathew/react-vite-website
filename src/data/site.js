@@ -19,7 +19,7 @@ export const site = {
   serviceArea: 'Helping buyers in Brisbane and across Australia',
 
   // TODO: the number of lenders on the broker's aggregator panel
-  lenderCount: '60+',
+  lenderCount: '40+',
 
   // TODO: Australian Credit Licence details are a legal requirement for brokers.
   // A credit representative shows their own number plus their licensee's name and ACL.

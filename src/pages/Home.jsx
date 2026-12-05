@@ -29,7 +29,7 @@ import { services } from '../data/services'
 import { faqs } from '../data/faqs'
 
 const trustPoints = [
-  { icon: Landmark, title: `${site.lenderCount} lenders`, text: 'Big four, regional, customer-owned and specialist' },
+  { icon: Landmark, title: `${site.lenderCount} accredited lenders`, text: 'Big four, regional, customer-owned and specialist' },
   { icon: Wallet, title: '$0 to you', text: 'Lenders pay us for most home loans' },
   { icon: Scale, title: 'Best Interests Duty', text: 'We are legally required to put you first' },
   { icon: CalendarCheck, title: 'One-day reply', text: 'Every enquiry answered within a business day' },
@@ -151,7 +151,7 @@ export default function Home() {
               Home loans, <span className="text-gold-400">sorted.</span>
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-brand-100 sm:text-lg">
-              We compare {site.lenderCount} Australian lenders, find the loan that fits your life, and handle the paperwork from
+              We compare {site.lenderCount} accredited Australian lenders, find the loan that fits your life, and handle the paperwork from
               first chat to settlement. Free for most home loans.
             </p>
 
@@ -291,7 +291,7 @@ export default function Home() {
       {/* Lender panel */}
       <section className="section">
         <div className="wrap">
-          <SectionHeading eyebrow="Our lender panel" title={`${site.lenderCount} lenders. One conversation.`}>
+          <SectionHeading eyebrow="Our lender panel" title={`${site.lenderCount} accredited lenders. One conversation.`}>
             Instead of filling in forms at five different banks, you talk to us once. We compare the big four, other banks,
             customer-owned banks and specialist lenders for you.
           </SectionHeading>

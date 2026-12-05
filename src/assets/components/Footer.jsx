@@ -43,7 +43,7 @@ export default function Footer() {
             <Logo light />
           </Link>
           <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-brand-200">
-            A Brisbane mortgage broker comparing home loans from {site.lenderCount} lenders, so you get a loan that fits your life,
+            A Brisbane mortgage broker comparing home loans from {site.lenderCount} accredited lenders, so you get a loan that fits your life,
             not just the bank’s sales target.
           </p>
           <ul className="mt-6 space-y-3 text-[15px]">

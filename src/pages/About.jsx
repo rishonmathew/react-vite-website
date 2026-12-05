@@ -8,7 +8,7 @@ import { site } from '../data/site'
 
 const values = [
   { icon: MessageCircle, title: 'Plain English', text: 'We explain rates, fees and fine print without the jargon, so you can make the call yourself.' },
-  { icon: Search, title: 'The whole market', text: `We compare ${site.lenderCount} lenders, not just the big names, to find the right fit for you.` },
+  { icon: Search, title: 'The whole market', text: `We compare ${site.lenderCount} accredited lenders, not just the big names, to find the right fit for you.` },
   { icon: Scale, title: 'Your interests first', text: 'Brokers are bound by the Best Interests Duty. We take it seriously, and we show you our reasoning in writing.' },
   { icon: HeartHandshake, title: 'There after settlement', text: 'We check in every year and help when life changes, such as a new job, a baby or a renovation.' },
 ]

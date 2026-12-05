@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { AlertCircle, ArrowLeft, Eye, EyeOff, CalendarCheck, Inbox, Star } from 'lucide-react'
+import { AlertCircle, ArrowLeft, Eye, EyeOff } from 'lucide-react'
 import supabase from '../assets/lib/supabaseClient'
 import Spinner from '../assets/components/Spinner'
 import { Logo } from '../assets/components/Navbar'
@@ -47,43 +47,12 @@ export default function Login() {
     }
   }
 
-  const features = [
-    { icon: CalendarCheck, text: 'See today’s calls and confirm new bookings' },
-    { icon: Inbox, text: 'Reply to enquiries from the contact form' },
-    { icon: Star, text: 'Approve client reviews before they go on the site' },
-  ]
-
   return (
-    <div className="grid min-h-screen bg-surface lg:grid-cols-[1fr_1.1fr]">
-      {/* Brand side (desktop only) */}
-      <aside className="hero-bg relative hidden overflow-hidden text-white lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-16">
-        <div className="dot-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
-        <Link to="/" className="relative w-fit">
-          <Logo light />
-        </Link>
-        <div className="relative max-w-md">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-300">Staff area</p>
-          <h2 className="mt-3 text-4xl font-extrabold leading-[1.1] tracking-tight text-white">
-            Everything your clients send you, in one place.
-          </h2>
-          <ul className="mt-8 space-y-4">
-            {features.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-3 text-brand-100">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10">
-                  <Icon className="h-[18px] w-[18px] text-gold-300" />
-                </span>
-                {text}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p className="relative text-sm text-brand-300">© {new Date().getFullYear()} {site.name}</p>
-      </aside>
-
-      {/* Form side */}
-      <main className="flex flex-col px-5 py-8 sm:px-10">
+    <div className="min-h-screen bg-surface">
+      
+      <main className="flex min-h-screen flex-col px-5 py-8 sm:px-10">
         <div className="flex items-center justify-between">
-          <Link to="/" className="lg:hidden">
+          <Link to="/">
             <Logo />
           </Link>
           <Link to="/" className="ml-auto inline-flex items-center gap-1.5 text-sm font-semibold text-ink-500 transition hover:text-brand-700">
@@ -92,9 +61,8 @@ export default function Login() {
         </div>
 
         <div className="flex flex-1 items-center justify-center py-10">
-          <div className="w-full max-w-sm">
+          <div className="panel w-full max-w-md">
             <h1 className="text-3xl font-extrabold tracking-tight text-ink">Welcome back</h1>
-            <p className="mt-2 text-ink-500">Sign in to manage bookings, enquiries and reviews.</p>
 
             <form onSubmit={handleLogin} className="mt-8 space-y-5" noValidate={false}>
               <div>
@@ -154,7 +122,7 @@ export default function Login() {
             </form>
 
             <p className="mt-8 text-sm leading-relaxed text-ink-500">
-              For {site.name} staff only. Forgotten your password? Contact your website manager to have it reset.
+              Forgotten your password? Contact your website manager.
             </p>
           </div>
         </div>

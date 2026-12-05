@@ -51,6 +51,7 @@ export default function Navbar() {
   }, [isOpen])
 
   return (
+    <>
     <header
       className={`sticky top-0 z-50 border-b bg-white/90 backdrop-blur-xl transition-shadow supports-[backdrop-filter]:bg-white/80 ${
         scrolled ? 'border-line shadow-soft' : 'border-transparent'
@@ -93,14 +94,18 @@ export default function Navbar() {
           className="-mr-2 flex h-11 w-11 items-center justify-center rounded-xl text-ink hover:bg-surface lg:hidden"
           aria-label={isOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={isOpen}
+          aria-controls="mobile-menu"
+          type="button"
         >
           {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </div>
 
-      {/* Mobile menu */}
+    </header>
+      {/* Mobile menu. Kept outside the header: the header's blur effect would otherwise trap
+          this fixed panel inside the header's own 72px box, so it showed nothing. */}
       {isOpen && (
-        <div className="fixed inset-x-0 bottom-0 top-[calc(72px+env(safe-area-inset-top))] overflow-y-auto border-t border-line bg-white lg:hidden">
+        <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-[calc(72px+env(safe-area-inset-top))] z-50 overflow-y-auto overscroll-contain border-t border-line bg-white lg:hidden">
           <nav className="wrap flex flex-col gap-1 py-4" aria-label="Mobile">
             {[{ to: '/', label: 'Home' }, ...navLinks, { to: '/booking', label: 'Book a consultation' }, { to: '/review', label: 'Leave a review' }].map((link) => (
               <NavLink
@@ -131,6 +136,6 @@ export default function Navbar() {
           </div>
         </div>
       )}
-    </header>
+    </>
   )
 }

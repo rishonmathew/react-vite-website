@@ -6,8 +6,10 @@ import { site } from '../../data/site'
 export default function MobileCtaBar() {
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 backdrop-blur-xl md:hidden"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      // Solid background and its own layer on purpose: in-app browsers (Instagram, Facebook)
+      // leave blurred fixed bars stranded mid-screen while their toolbars slide in and out.
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white shadow-[0_-4px_16px_-8px_rgba(23,21,46,0.15)] md:hidden"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)', transform: 'translate3d(0,0,0)', willChange: 'transform' }}
     >
       <div className="grid grid-cols-2 gap-2 px-3 py-2.5">
         <a href={site.phoneHref} className="btn-outline min-h-[46px] px-3 text-[15px]">

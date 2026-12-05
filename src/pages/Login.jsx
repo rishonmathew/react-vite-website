@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import supabase from '../assets/lib/supabaseClient'
 import { Lock, Mail, AlertCircle, Eye, EyeOff } from 'lucide-react'
@@ -37,9 +37,9 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-20 px-6">
+    <div className="relative min-h-screen flex items-center justify-center py-16 px-5 overflow-hidden">
       <div className="absolute inset-0 grid-pattern opacity-20" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 blur-[120px] rounded-full" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(600px,100vw)] h-[600px] bg-primary/10 blur-[120px] rounded-full" />
 
       <motion.div
         initial={{ opacity: 0, y: 30 }}
@@ -139,10 +139,13 @@ export default function Login() {
             </button>
           </form>
 
-          <div className="mt-6 pt-6 border-t border-white/10 text-center">
+          <div className="mt-6 pt-6 border-t border-white/10 text-center space-y-2">
             <p className="text-sm text-slate-400">
-              Authorized personnel only
+              Authorised staff only
             </p>
+            <Link to="/" className="text-sm font-semibold text-slate-300 hover:text-white">
+              Back to the website
+            </Link>
           </div>
         </div>
       </motion.div>

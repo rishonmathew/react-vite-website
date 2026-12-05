@@ -1,256 +1,114 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
-import AnimatedSection from '../assets/components/AnimatedSection'
+import { Link } from 'react-router-dom'
+import { Phone, Mail, Clock, MapPin, Send, CalendarCheck, Calculator as CalcIcon, ArrowRight } from 'lucide-react'
+import PageHero from '../assets/components/PageHero'
+import FormStatus from '../assets/components/FormStatus'
+import Spinner from '../assets/components/Spinner'
 import supabase from '../assets/lib/supabaseClient'
-import { Mail, Phone, Clock, MapPin, Send, CheckCircle2, AlertCircle } from 'lucide-react'
+import { site } from '../data/site'
+
+const emptyForm = { name: '', email: '', message: '' }
 
 export default function Contact() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: ''
-  })
-
+  const [formData, setFormData] = useState(emptyForm)
   const [status, setStatus] = useState({ type: '', message: '' })
   const [loading, setLoading] = useState(false)
 
-  const handleChange = (e) => {
-    setFormData(prev => ({
-      ...prev,
-      [e.target.name]: e.target.value
-    }))
-  }
+  const handleChange = (e) => setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setLoading(true)
     setStatus({ type: '', message: '' })
-
     try {
-      const { error } = await supabase
-        .from('contacts')
-        .insert([formData])
-
+      const { error } = await supabase.from('contacts').insert([formData])
       if (error) throw error
-
-      setStatus({
-        type: 'success',
-        message: 'Message sent successfully! We\'ll get back to you within 24 hours.'
-      })
-
-      setFormData({ name: '', email: '', message: '' })
+      setStatus({ type: 'success', message: 'Thanks, your message is in. We reply to every enquiry within one business day.' })
+      setFormData(emptyForm)
     } catch (error) {
-      setStatus({
-        type: 'error',
-        message: 'Failed to send message. Please try again or call us directly.'
-      })
       console.error('Contact error:', error)
+      setStatus({ type: 'error', message: `Something went wrong sending your message. Please try again, or call us on ${site.phone}.` })
     } finally {
       setLoading(false)
     }
   }
 
+  const details = [
+    { icon: Phone, label: 'Call', value: site.phone, href: site.phoneHref, note: site.hoursShort },
+    { icon: Mail, label: 'Email', value: site.email, href: site.emailHref, note: 'Reply within one business day' },
+    { icon: MapPin, label: 'Based in', value: site.location, note: 'Helping clients across Australia' },
+    { icon: Clock, label: 'Hours', value: site.hours },
+  ]
+
   return (
-    <div className="overflow-hidden">
-      
-      {/* Hero Section */}
-      <section className="relative py-20 lg:py-28">
-        <div className="absolute inset-0 grid-pattern opacity-20" />
-        
-        <div className="relative z-10 max-w-7xl mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="max-w-3xl mx-auto text-center mb-16"
-          >
-            <div className="badge mb-6 inline-flex">
-              <Mail className="w-4 h-4" />
-              <span>Get In Touch</span>
+    <>
+      <PageHero eyebrow="Contact" title="Questions? Ask away.">
+        Whether you are just starting to look or already have a contract in hand, send us a message or give us a call.
+      </PageHero>
+
+      <section className="section pt-10 sm:pt-14">
+        <div className="wrap grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:gap-8">
+          <form onSubmit={handleSubmit} className="panel space-y-5">
+            <h2 className="text-xl font-extrabold sm:text-2xl">Send us a message</h2>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="name" className="field-label">Your name *</label>
+                <input id="name" name="name" required autoComplete="name" value={formData.name} onChange={handleChange} className="field" />
+              </div>
+              <div>
+                <label htmlFor="email" className="field-label">Email *</label>
+                <input id="email" type="email" name="email" required autoComplete="email" inputMode="email" value={formData.email} onChange={handleChange} className="field" placeholder="you@example.com" />
+              </div>
             </div>
-            
-            <h1 className="text-4xl lg:text-5xl font-display font-bold mb-6">
-              Contact Us
-            </h1>
-            
-            <p className="text-lg text-slate-300">
-              Have a question or want to discuss your home loan options? 
-              We're here to help and typically respond within 24 hours.
-            </p>
-          </motion.div>
+            <div>
+              <label htmlFor="message" className="field-label">How can we help? *</label>
+              <textarea id="message" name="message" required rows="6" value={formData.message} onChange={handleChange} className="field resize-y" placeholder="Tell us a bit about what you are planning." />
+            </div>
+            <FormStatus status={status} />
+            <button type="submit" disabled={loading} className="btn-brand w-full sm:w-auto sm:px-10">
+              {loading ? <><Spinner /> Sending…</> : <><Send className="h-5 w-5" /> Send message</>}
+            </button>
+          </form>
 
-          <div className="grid lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            
-            {/* Contact Form */}
-            <AnimatedSection direction="left" className="lg:col-span-2">
-              <div className="card">
-                <h2 className="text-2xl font-display font-semibold mb-6 text-white">
-                  Send Us a Message
-                </h2>
-
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div>
-                    <label className="label">Your Name *</label>
-                    <input
-                      type="text"
-                      name="name"
-                      required
-                      value={formData.name}
-                      onChange={handleChange}
-                      className="input"
-                      placeholder="John Smith"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="label">Email Address *</label>
-                    <input
-                      type="email"
-                      name="email"
-                      required
-                      value={formData.email}
-                      onChange={handleChange}
-                      className="input"
-                      placeholder="john.smith@email.com"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="label">Your Message *</label>
-                    <textarea
-                      name="message"
-                      required
-                      value={formData.message}
-                      onChange={handleChange}
-                      rows="6"
-                      className="textarea"
-                      placeholder="Tell us how we can help..."
-                    />
-                  </div>
-
-                  {status.message && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className={`p-4 rounded-lg flex items-start gap-3 ${
-                        status.type === 'success'
-                          ? 'bg-green-500/10 border border-green-500/30'
-                          : 'bg-red-500/10 border border-red-500/30'
-                      }`}
-                    >
-                      {status.type === 'success' ? (
-                        <CheckCircle2 className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />
-                      ) : (
-                        <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
-                      )}
-                      <p className={`text-sm ${
-                        status.type === 'success' ? 'text-green-300' : 'text-red-300'
-                      }`}>
-                        {status.message}
-                      </p>
-                    </motion.div>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="btn-primary w-full justify-center disabled:opacity-50"
-                  >
-                    {loading ? (
-                      <>
-                        <motion.div
-                          animate={{ rotate: 360 }}
-                          transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-                          className="w-5 h-5 border-2 border-white border-t-transparent rounded-full mr-2"
-                        />
-                        Sending...
-                      </>
+          <aside className="space-y-6">
+            <ul className="panel space-y-5">
+              {details.map(({ icon: Icon, label, value, href, note }) => (
+                <li key={label} className="flex items-start gap-4">
+                  <span className="icon-badge"><Icon className="h-5 w-5" /></span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold uppercase tracking-[0.12em] text-ink-400">{label}</p>
+                    {href ? (
+                      <a href={href} className="break-all text-[15px] font-bold hover:text-brand-600 sm:text-base">{value}</a>
                     ) : (
-                      <>
-                        <Send className="w-5 h-5 mr-2" />
-                        Send Message
-                      </>
+                      <p className="text-[15px] font-bold sm:text-base">{value}</p>
                     )}
-                  </button>
-                </form>
-              </div>
-            </AnimatedSection>
-
-            {/* Contact Info Sidebar */}
-            <AnimatedSection direction="right">
-              <div className="space-y-6">
-                
-                {/* Contact Details */}
-                <div className="card">
-                  <h3 className="text-xl font-semibold mb-6 text-white">Contact Details</h3>
-                  
-                  <div className="space-y-6">
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center shrink-0">
-                        <Phone className="w-6 h-6 text-primary" />
-                      </div>
-                      <div>
-                        <div className="font-semibold text-white mb-1">Phone</div>
-                        <div className="text-slate-300">+61 4XX XXX XXX</div>
-                        <div className="text-sm text-slate-400 mt-1">Mon-Fri, 9am-5pm AEST</div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center shrink-0">
-                        <Mail className="w-6 h-6 text-primary" />
-                      </div>
-                      <div>
-                        <div className="font-semibold text-white mb-1">Email</div>
-                        <div className="text-slate-300 break-all">hello@asthimortgage.com.au</div>
-                        <div className="text-sm text-slate-400 mt-1">We reply within 24 hours</div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center shrink-0">
-                        <Clock className="w-6 h-6 text-primary" />
-                      </div>
-                      <div>
-                        <div className="font-semibold text-white mb-1">Business Hours</div>
-                        <div className="text-slate-300">Monday - Friday</div>
-                        <div className="text-slate-300">9:00am - 5:00pm AEST</div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center shrink-0">
-                        <MapPin className="w-6 h-6 text-primary" />
-                      </div>
-                      <div>
-                        <div className="font-semibold text-white mb-1">Location</div>
-                        <div className="text-slate-300">Melbourne, Victoria</div>
-                        <div className="text-slate-300">Australia</div>
-                      </div>
-                    </div>
+                    {note && <p className="text-sm text-ink-500">{note}</p>}
                   </div>
-                </div>
+                </li>
+              ))}
+            </ul>
 
-                {/* Quick Links */}
-                <div className="card bg-gradient-to-br from-primary/10 to-transparent border-primary/20">
-                  <h3 className="text-lg font-semibold mb-4 text-white">Need Immediate Help?</h3>
-                  <div className="space-y-3">
-                    <a href="/booking" className="block p-3 rounded-lg bg-white/5 hover:bg-white/10 transition-colors">
-                      <div className="font-medium text-white mb-1">Book a Consultation</div>
-                      <div className="text-xs text-slate-400">Free 15-minute call</div>
-                    </a>
-                    <a href="/calculator" className="block p-3 rounded-lg bg-white/5 hover:bg-white/10 transition-colors">
-                      <div className="font-medium text-white mb-1">Try Our Calculator</div>
-                      <div className="text-xs text-slate-400">Estimate your repayments</div>
-                    </a>
-                  </div>
-                </div>
-
-              </div>
-            </AnimatedSection>
-          </div>
+            <div className="grid gap-3">
+              <Link to="/booking" className="panel-hover flex items-center gap-4 p-5 sm:p-5">
+                <span className="icon-badge-gold"><CalendarCheck className="h-5 w-5" /></span>
+                <span className="flex-1">
+                  <span className="block font-bold">Book a free chat</span>
+                  <span className="block text-sm text-ink-500">Pick a time that suits you</span>
+                </span>
+                <ArrowRight className="h-5 w-5 text-ink-400" />
+              </Link>
+              <Link to="/calculator" className="panel-hover flex items-center gap-4 p-5 sm:p-5">
+                <span className="icon-badge-gold"><CalcIcon className="h-5 w-5" /></span>
+                <span className="flex-1">
+                  <span className="block font-bold">Repayment calculator</span>
+                  <span className="block text-sm text-ink-500">Estimate your repayments</span>
+                </span>
+                <ArrowRight className="h-5 w-5 text-ink-400" />
+              </Link>
+            </div>
+          </aside>
         </div>
       </section>
-
-    </div>
+    </>
   )
 }

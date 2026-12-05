@@ -1,367 +1,313 @@
-import { useState } from 'react'
-import { motion } from 'framer-motion'
-import AnimatedSection from '../assets/components/AnimatedSection'
+import { useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Clock, Phone, Mail, CheckCircle2, CalendarCheck, ShieldCheck } from 'lucide-react'
+import PageHero from '../assets/components/PageHero'
+import FormStatus from '../assets/components/FormStatus'
+import Spinner from '../assets/components/Spinner'
 import supabase from '../assets/lib/supabaseClient'
-import { Calendar, Clock, User, Mail, Phone, MessageSquare, CheckCircle2, AlertCircle } from 'lucide-react'
+import { site } from '../data/site'
+
+const emptyForm = {
+  first_name: '',
+  last_name: '',
+  email: '',
+  phone: '',
+  preferred_day: '',
+  preferred_time: '',
+  topic: '',
+  notify_sms: false,
+  marketing_opt_in: false,
+}
+
+// Topic chips. `id` matches the service ids, so a link like /booking?topic=refinancing
+// arrives with the right chip already picked.
+const topics = [
+  { id: 'first-home-buyers', label: 'Buying my first home' },
+  { id: 'refinancing', label: 'Refinancing' },
+  { id: 'investment-loans', label: 'Investment property' },
+  { id: 'self-employed', label: 'Self-employed loan' },
+  { id: 'family-guarantee', label: 'Family guarantee' },
+  { id: 'debt-consolidation', label: 'Debt consolidation' },
+  { id: 'not-sure', label: 'Not sure yet' },
+]
+
+// Call slots inside business hours (Brisbane time). Stored as a Postgres `time`.
+const timeSlots = [
+  { value: '09:00', label: '9:00' },
+  { value: '10:00', label: '10:00' },
+  { value: '11:00', label: '11:00' },
+  { value: '12:00', label: '12:00' },
+  { value: '13:00', label: '1:00' },
+  { value: '14:00', label: '2:00' },
+  { value: '15:00', label: '3:00' },
+  { value: '16:00', label: '4:00' },
+]
+
+// Today's date in Brisbane, whatever the visitor's own time zone is
+function brisbaneToday() {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Brisbane', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+  return new Date(`${parts}T00:00:00`)
+}
+
+const isoDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+// The next few business days, starting tomorrow, as one-tap choices
+function nextBusinessDays(count = 6) {
+  const days = []
+  const d = brisbaneToday()
+  while (days.length < count) {
+    d.setDate(d.getDate() + 1)
+    const dow = d.getDay()
+    if (dow !== 0 && dow !== 6) {
+      days.push({
+        value: isoDate(d),
+        weekday: d.toLocaleDateString('en-AU', { weekday: 'short' }),
+        date: d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }),
+      })
+    }
+  }
+  return days
+}
 
 export default function Booking() {
-  const [formData, setFormData] = useState({
-    first_name: '',
-    last_name: '',
-    email: '',
-    phone: '',
-    preferred_day: '',
-    preferred_time: '',
-    topic: '',
-    notify_sms: false,
-    marketing_opt_in: false
-  })
-
+  const [searchParams] = useSearchParams()
+  const [formData, setFormData] = useState(emptyForm)
   const [status, setStatus] = useState({ type: '', message: '' })
   const [loading, setLoading] = useState(false)
+  const [days] = useState(() => nextBusinessDays())
+  const [otherDay, setOtherDay] = useState(false)
+  const statusRef = useRef(null)
+
+  const presetTopic = topics.find((t) => t.id === searchParams.get('topic'))
+  const [picked, setPicked] = useState(() => (presetTopic ? [presetTopic.label] : []))
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target
-    setFormData(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value
-    }))
+    setFormData((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }))
+  }
+  const setField = (name, value) => setFormData((prev) => ({ ...prev, [name]: value }))
+  const toggleTopic = (t) => setPicked((prev) => (prev.includes(t) ? prev.filter((c) => c !== t) : [...prev, t]))
+
+  const showStatus = (next) => {
+    setStatus(next)
+    // Bring the message into view, mainly for phones where the button sits below the fold
+    requestAnimationFrame(() => statusRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (!formData.preferred_day || !formData.preferred_time) {
+      showStatus({ type: 'error', message: 'Please pick a day and a time for your call.' })
+      return
+    }
     setLoading(true)
     setStatus({ type: '', message: '' })
-
     try {
-      const { error } = await supabase
-        .from('bookings')
-        .insert([formData])
-
+      // Chosen topic chips go on the first line of the topic, followed by anything typed
+      const topic = [picked.join(', ') || 'Not sure yet', formData.topic.trim()].filter(Boolean).join('\n')
+      const { error } = await supabase.from('bookings').insert([{ ...formData, topic }])
       if (error) throw error
-
-      setStatus({
+      showStatus({
         type: 'success',
-        message: 'Your consultation request has been submitted! We\'ll contact you within 24 hours.'
+        message: `Thanks ${formData.first_name}, your request is in. We will confirm your call within one business day.`,
       })
-
-      // Reset form
-      setFormData({
-        first_name: '',
-        last_name: '',
-        email: '',
-        phone: '',
-        preferred_day: '',
-        preferred_time: '',
-        topic: '',
-        notify_sms: false,
-        marketing_opt_in: false
-      })
+      setFormData(emptyForm)
+      setPicked([])
+      setOtherDay(false)
     } catch (error) {
-      setStatus({
-        type: 'error',
-        message: 'Something went wrong. Please try again or call us directly.'
-      })
       console.error('Booking error:', error)
+      showStatus({ type: 'error', message: `Something went wrong sending your request. Please try again, or call us on ${site.phone}.` })
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="overflow-hidden">
-      
-      {/* Hero Section */}
-      <section className="relative py-20 lg:py-28">
-        <div className="absolute inset-0 grid-pattern opacity-20" />
-        
-        <div className="relative z-10 max-w-7xl mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="max-w-3xl mx-auto text-center mb-16"
-          >
-            <div className="badge mb-6 inline-flex">
-              <Calendar className="w-4 h-4" />
-              <span>Book Your Free Consultation</span>
+    <>
+      <PageHero eyebrow="Free consultation" title="Book a free 15 minute chat">
+        No cost and no obligation. Pick a day and time, and we will call you to talk through your plans, what you can
+        borrow and the best next step.
+      </PageHero>
+
+      <section className="section pt-10 sm:pt-14">
+        <div className="wrap grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:gap-8">
+          <form onSubmit={handleSubmit} className="panel space-y-6" noValidate={false}>
+            <div>
+              <h2 className="text-xl font-extrabold sm:text-2xl">1. Pick a time</h2>
+              <p className="mt-1 text-sm text-ink-500">Takes about a minute. Fields marked * are required.</p>
             </div>
-            
-            <h1 className="text-4xl lg:text-5xl font-display font-bold mb-6">
-              Let's Discuss Your Home Loan
-            </h1>
-            
-            <p className="text-lg text-slate-300">
-              Book a free 15-minute consultation. No obligation, just expert advice tailored to your situation.
-            </p>
-          </motion.div>
 
-          <div className="grid lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            
-            {/* Booking Form */}
-            <AnimatedSection direction="left" className="lg:col-span-2">
-              <div className="card">
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  
-                  {/* Name Fields */}
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="label">
-                        <User className="w-4 h-4 inline mr-2" />
-                        First Name *
-                      </label>
-                      <input
-                        type="text"
-                        name="first_name"
-                        required
-                        value={formData.first_name}
-                        onChange={handleChange}
-                        className="input"
-                        placeholder="John"
-                      />
-                    </div>
-                    <div>
-                      <label className="label">Last Name *</label>
-                      <input
-                        type="text"
-                        name="last_name"
-                        required
-                        value={formData.last_name}
-                        onChange={handleChange}
-                        className="input"
-                        placeholder="Smith"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Contact Fields */}
-                  <div>
-                    <label className="label">
-                      <Mail className="w-4 h-4 inline mr-2" />
-                      Email Address *
-                    </label>
-                    <input
-                      type="email"
-                      name="email"
-                      required
-                      value={formData.email}
-                      onChange={handleChange}
-                      className="input"
-                      placeholder="john.smith@email.com"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="label">
-                      <Phone className="w-4 h-4 inline mr-2" />
-                      Phone Number *
-                    </label>
-                    <input
-                      type="tel"
-                      name="phone"
-                      required
-                      value={formData.phone}
-                      onChange={handleChange}
-                      className="input"
-                      placeholder="0400 000 000"
-                    />
-                  </div>
-
-                  {/* Date & Time */}
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="label">
-                        <Calendar className="w-4 h-4 inline mr-2" />
-                        Preferred Date *
-                      </label>
-                      <input
-                        type="date"
-                        name="preferred_day"
-                        required
-                        value={formData.preferred_day}
-                        onChange={handleChange}
-                        className="input"
-                        min={new Date().toISOString().split('T')[0]}
-                      />
-                    </div>
-                    <div>
-                      <label className="label">
-                        <Clock className="w-4 h-4 inline mr-2" />
-                        Preferred Time *
-                      </label>
-                      <input
-                        type="time"
-                        name="preferred_time"
-                        required
-                        value={formData.preferred_time}
-                        onChange={handleChange}
-                        className="input"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Topic */}
-                  <div>
-                    <label className="label">
-                      <MessageSquare className="w-4 h-4 inline mr-2" />
-                      What would you like to discuss? *
-                    </label>
-                    <textarea
-                      name="topic"
-                      required
-                      value={formData.topic}
-                      onChange={handleChange}
-                      rows="4"
-                      className="textarea"
-                      placeholder="E.g., First home buyer loan, refinancing options, investment property..."
-                    />
-                  </div>
-
-                  {/* Checkboxes */}
-                  <div className="space-y-3 p-4 rounded-lg bg-white/5 border border-white/10">
-                    <label className="flex items-start gap-3 cursor-pointer group">
-                      <input
-                        type="checkbox"
-                        name="notify_sms"
-                        checked={formData.notify_sms}
-                        onChange={handleChange}
-                        className="mt-1 w-4 h-4 rounded border-white/20 bg-white/5 text-primary focus:ring-primary"
-                      />
-                      <span className="text-sm text-slate-300 group-hover:text-white transition-colors">
-                        Send me SMS notifications about my consultation
-                      </span>
-                    </label>
-                    <label className="flex items-start gap-3 cursor-pointer group">
-                      <input
-                        type="checkbox"
-                        name="marketing_opt_in"
-                        checked={formData.marketing_opt_in}
-                        onChange={handleChange}
-                        className="mt-1 w-4 h-4 rounded border-white/20 bg-white/5 text-primary focus:ring-primary"
-                      />
-                      <span className="text-sm text-slate-300 group-hover:text-white transition-colors">
-                        I'd like to receive helpful tips and market updates (you can unsubscribe anytime)
-                      </span>
-                    </label>
-                  </div>
-
-                  {/* Status Message */}
-                  {status.message && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className={`p-4 rounded-lg flex items-start gap-3 ${
-                        status.type === 'success'
-                          ? 'bg-green-500/10 border border-green-500/30'
-                          : 'bg-red-500/10 border border-red-500/30'
-                      }`}
-                    >
-                      {status.type === 'success' ? (
-                        <CheckCircle2 className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />
-                      ) : (
-                        <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
-                      )}
-                      <p className={`text-sm ${
-                        status.type === 'success' ? 'text-green-300' : 'text-red-300'
-                      }`}>
-                        {status.message}
-                      </p>
-                    </motion.div>
-                  )}
-
-                  {/* Submit Button */}
+            <fieldset>
+              <legend className="field-label">When suits you for a call? *</legend>
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                {days.map((d) => (
                   <button
-                    type="submit"
-                    disabled={loading}
-                    className="btn-primary w-full justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+                    key={d.value}
+                    type="button"
+                    onClick={() => {
+                      setOtherDay(false)
+                      setField('preferred_day', d.value)
+                    }}
+                    aria-pressed={!otherDay && formData.preferred_day === d.value}
+                    className={`chip flex-col justify-center gap-0 rounded-2xl px-2 py-2 leading-tight ${!otherDay && formData.preferred_day === d.value ? 'chip-active' : ''}`}
                   >
-                    {loading ? (
-                      <>
-                        <motion.div
-                          animate={{ rotate: 360 }}
-                          transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-                          className="w-5 h-5 border-2 border-white border-t-transparent rounded-full mr-2"
-                        />
-                        Submitting...
-                      </>
-                    ) : (
-                      <>
-                        <Calendar className="w-5 h-5 mr-2" />
-                        Book Consultation
-                      </>
-                    )}
+                    <span className="text-xs font-semibold opacity-75">{d.weekday}</span>
+                    <span>{d.date}</span>
                   </button>
-
-                  <p className="text-xs text-slate-400 text-center">
-                    By submitting this form, you agree to our Privacy Policy and Terms of Service.
-                  </p>
-                </form>
+                ))}
               </div>
-            </AnimatedSection>
-
-            {/* Info Sidebar */}
-            <AnimatedSection direction="right">
-              <div className="space-y-6">
-                
-                {/* Contact Info Card */}
-                <div className="card">
-                  <h3 className="text-xl font-semibold mb-4 text-white">Contact Information</h3>
-                  <div className="space-y-4 text-sm">
-                    <div className="flex items-start gap-3">
-                      <Phone className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                      <div>
-                        <div className="font-medium text-white mb-1">Phone</div>
-                        <div className="text-slate-300">+61 4XX XXX XXX</div>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <Mail className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                      <div>
-                        <div className="font-medium text-white mb-1">Email</div>
-                        <div className="text-slate-300">hello@asthimortgage.com.au</div>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <Clock className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                      <div>
-                        <div className="font-medium text-white mb-1">Business Hours</div>
-                        <div className="text-slate-300">Mon - Fri, 9:00am - 5:00pm AEST</div>
-                      </div>
-                    </div>
-                  </div>
+              {otherDay ? (
+                <div className="mt-3">
+                  <label htmlFor="preferred_day" className="sr-only">Another day</label>
+                  <input
+                    id="preferred_day"
+                    type="date"
+                    name="preferred_day"
+                    min={days[0].value}
+                    value={formData.preferred_day}
+                    onChange={handleChange}
+                    className="field sm:max-w-xs"
+                  />
                 </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOtherDay(true)
+                    setField('preferred_day', '')
+                  }}
+                  className="mt-2 text-sm font-semibold text-brand-700 underline underline-offset-2"
+                >
+                  Pick a later date
+                </button>
+              )}
 
-                {/* What to Expect */}
-                <div className="card">
-                  <h3 className="text-xl font-semibold mb-4 text-white">What to Expect</h3>
-                  <ul className="space-y-3 text-sm">
-                    {[
-                      '15-minute friendly consultation',
-                      'No obligation or pressure',
-                      'Expert advice on your options',
-                      'Clear next steps if you proceed'
-                    ].map((item, i) => (
-                      <li key={i} className="flex items-start gap-3 text-slate-300">
-                        <CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Trust Indicators */}
-                <div className="card bg-gradient-to-br from-primary/10 to-transparent border-primary/20">
-                  <div className="text-center">
-                    <div className="text-3xl font-display font-bold text-white mb-2">500+</div>
-                    <div className="text-sm text-slate-300">Happy Clients Helped</div>
-                  </div>
-                </div>
-
+              <p className="mt-4 mb-2 text-sm font-semibold text-ink-600">Time (Brisbane time)</p>
+              <div className="grid grid-cols-4 gap-2">
+                {timeSlots.map((t) => (
+                  <button
+                    key={t.value}
+                    type="button"
+                    onClick={() => setField('preferred_time', t.value)}
+                    aria-pressed={formData.preferred_time === t.value}
+                    className={`chip justify-center ${formData.preferred_time === t.value ? 'chip-active' : ''}`}
+                  >
+                    {t.label}
+                    <span className="sr-only">{Number(t.value.slice(0, 2)) < 12 ? ' am' : ' pm'}</span>
+                  </button>
+                ))}
               </div>
-            </AnimatedSection>
-          </div>
+            </fieldset>
+
+            <h2 className="border-t border-line pt-6 text-xl font-extrabold sm:text-2xl">2. Your details</h2>
+
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="first_name" className="field-label">First name *</label>
+                <input id="first_name" name="first_name" required autoComplete="given-name" value={formData.first_name} onChange={handleChange} className="field" />
+              </div>
+              <div>
+                <label htmlFor="last_name" className="field-label">Last name *</label>
+                <input id="last_name" name="last_name" required autoComplete="family-name" value={formData.last_name} onChange={handleChange} className="field" />
+              </div>
+              <div>
+                <label htmlFor="email" className="field-label">Email *</label>
+                <input id="email" type="email" name="email" required autoComplete="email" inputMode="email" value={formData.email} onChange={handleChange} className="field" placeholder="you@example.com" />
+              </div>
+              <div>
+                <label htmlFor="phone" className="field-label">Mobile *</label>
+                <input id="phone" type="tel" name="phone" required autoComplete="tel" inputMode="tel" value={formData.phone} onChange={handleChange} className="field" placeholder="04xx xxx xxx" />
+              </div>
+            </div>
+
+            <fieldset>
+              <legend className="field-label">What would you like to talk about?</legend>
+              <div className="flex flex-wrap gap-2">
+                {topics.map(({ id, label }) => (
+                  <button key={id} type="button" onClick={() => toggleTopic(label)} aria-pressed={picked.includes(label)} className={`chip ${picked.includes(label) ? 'chip-active' : ''}`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <label htmlFor="topic" className="sr-only">Details</label>
+              <textarea
+                id="topic"
+                name="topic"
+                rows="3"
+                value={formData.topic}
+                onChange={handleChange}
+                className="field mt-3 resize-y"
+                placeholder="Optional: anything else we should know, like your timeframe or suburb."
+              />
+            </fieldset>
+
+            <div className="space-y-3 rounded-2xl bg-surface p-4">
+              <label className="flex cursor-pointer items-start gap-3 text-[15px]">
+                <input type="checkbox" name="notify_sms" checked={formData.notify_sms} onChange={handleChange} className="check" />
+                <span>Send me a text reminder before the call</span>
+              </label>
+              <label className="flex cursor-pointer items-start gap-3 text-[15px]">
+                <input type="checkbox" name="marketing_opt_in" checked={formData.marketing_opt_in} onChange={handleChange} className="check" />
+                <span>Send me occasional rate updates and tips. You can unsubscribe at any time.</span>
+              </label>
+            </div>
+
+            <div ref={statusRef}>
+              <FormStatus status={status} />
+            </div>
+
+            <button type="submit" disabled={loading} className="btn-gold w-full sm:w-auto sm:px-10">
+              {loading ? <><Spinner /> Sending…</> : <><CalendarCheck className="h-5 w-5" /> Request my free chat</>}
+            </button>
+            <p className="text-xs leading-relaxed text-ink-500">
+              We use your details only to arrange your consultation. See our <Link to="/legal#privacy" className="font-semibold text-brand-700 underline">privacy policy</Link>.
+            </p>
+          </form>
+
+          <aside className="space-y-6">
+            <div className="panel">
+              <h2 className="text-lg font-extrabold">What happens on the call</h2>
+              <ul className="mt-5 space-y-4">
+                {[
+                  'We ask about your income, savings and plans. No documents needed yet.',
+                  'You get a rough idea of your borrowing power and likely deposit.',
+                  'We explain which grants or schemes you may qualify for.',
+                  'You leave with clear next steps, with no pressure to proceed.',
+                ].map((t) => (
+                  <li key={t} className="flex items-start gap-3 text-[15px] leading-relaxed">
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
+                    <span>{t}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="panel">
+              <h2 className="text-lg font-extrabold">Prefer to talk now?</h2>
+              <ul className="mt-5 space-y-4 text-[15px]">
+                <li>
+                  <a href={site.phoneHref} className="flex items-center gap-3 font-bold hover:text-brand-600">
+                    <span className="icon-badge h-11 w-11"><Phone className="h-5 w-5" /></span> {site.phone}
+                  </a>
+                </li>
+                <li>
+                  <a href={site.emailHref} className="flex items-center gap-3 break-all font-bold hover:text-brand-600">
+                    <span className="icon-badge h-11 w-11"><Mail className="h-5 w-5" /></span> {site.email}
+                  </a>
+                </li>
+                <li className="flex items-center gap-3 text-ink-600">
+                  <span className="icon-badge h-11 w-11"><Clock className="h-5 w-5" /></span> {site.hours}
+                </li>
+              </ul>
+            </div>
+
+            <div className="flex items-start gap-3 rounded-3xl bg-gold-100 p-5 text-[15px] leading-relaxed text-ink-700">
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-gold-600" />
+              <p>A consultation does not affect your credit score. We only run a credit check with your permission when you apply.</p>
+            </div>
+          </aside>
         </div>
       </section>
-
-    </div>
+    </>
   )
 }

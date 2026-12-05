@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import supabase from '../assets/lib/supabaseClient'
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { 
   LogOut, 
   Calendar, 
@@ -25,6 +26,7 @@ export default function Admin() {
   const [bookings, setBookings] = useState([])
   const [contacts, setContacts] = useState([])
   const [testimonials, setTestimonials] = useState([])
+  const [analyticsData, setAnalyticsData] = useState([])
   const [stats, setStats] = useState({
     totalBookings: 0,
     pendingBookings: 0,
@@ -63,6 +65,34 @@ export default function Admin() {
       setContacts(contactsData || [])
       setTestimonials(testimonialsData || [])
 
+      // Fetch analytics - last 7 days
+      const sevenDaysAgo = new Date()
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
+      
+      const { data: analyticsRaw } = await supabase
+        .from('page_views')
+        .select('created_at')
+        .gte('created_at', sevenDaysAgo.toISOString())
+        .order('created_at', { ascending: true })
+
+      // Group by date
+      const groupedByDate = {}
+      analyticsRaw?.forEach(view => {
+        const date = new Date(view.created_at).toLocaleDateString('en-AU', {
+          month: 'short',
+          day: 'numeric'
+        })
+        groupedByDate[date] = (groupedByDate[date] || 0) + 1
+      })
+
+      // Convert to array for chart
+      const chartData = Object.entries(groupedByDate).map(([date, count]) => ({
+        date,
+        visitors: count
+      }))
+
+      setAnalyticsData(chartData)
+
       // Calculate stats
       setStats({
         totalBookings: bookingsData?.length || 0,
@@ -83,26 +113,36 @@ export default function Admin() {
   }
 
   const approveTestimonial = async (id) => {
-    try {
-      await supabase
-        .from('testimonials')
-        .update({ approved: true })
-        .eq('id', id)
-      fetchData()
-    } catch (error) {
+    const { error } = await supabase.from('testimonials').update({ approved: true }).eq('id', id)
+    if (error) {
       console.error('Approve error:', error)
+      window.alert('Could not approve this review. Please try again.')
+      return
     }
+    fetchData()
+  }
+
+  // Needs the `completed` column from supabase/migrations
+  const toggleBookingDone = async (booking) => {
+    const { error } = await supabase.from('bookings').update({ completed: !booking.completed }).eq('id', booking.id)
+    if (error) {
+      console.error('Update error:', error)
+      window.alert('Could not update this booking. Has the latest database migration been run?')
+      return
+    }
+    fetchData()
   }
 
   const deleteItem = async (table, id) => {
     if (!window.confirm('Are you sure you want to delete this item?')) return
     
-    try {
-      await supabase.from(table).delete().eq('id', id)
-      fetchData()
-    } catch (error) {
+    const { error } = await supabase.from(table).delete().eq('id', id)
+    if (error) {
       console.error('Delete error:', error)
+      window.alert('Could not delete this item. Please try again.')
+      return
     }
+    fetchData()
   }
 
   const formatDate = (dateString) => {
@@ -117,39 +157,39 @@ export default function Admin() {
 
   const StatCard = ({ icon: Icon, label, value, color }) => (
     <div className="card-hover">
-      <div className="flex items-center gap-4">
-        <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${color} flex items-center justify-center shadow-glow`}>
-          <Icon className="w-7 h-7 text-white" />
+      <div className="flex items-center gap-3 sm:gap-4">
+        <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-gradient-to-br ${color} flex items-center justify-center shadow-glow shrink-0`}>
+          <Icon className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
         </div>
         <div>
-          <div className="text-3xl font-bold text-white">{value}</div>
-          <div className="text-sm text-slate-400">{label}</div>
+          <div className="text-2xl sm:text-3xl font-bold text-white">{value}</div>
+          <div className="text-xs sm:text-sm text-slate-400">{label}</div>
         </div>
       </div>
     </div>
   )
 
   return (
-    <div className="min-h-screen bg-dark py-8 px-6">
-      <div className="max-w-7xl mx-auto">
+    <div className="theme-dark min-h-screen bg-dark py-4 sm:py-8 px-4 sm:px-6 overflow-x-hidden">
+      <div className="max-w-7xl mx-auto w-full">
         
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex items-center justify-between mb-8"
+          className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 sm:mb-8 gap-4"
         >
           <div>
-            <h1 className="text-3xl font-display font-bold text-white mb-2">
+            <h1 className="text-2xl sm:text-3xl font-display font-bold text-white mb-2">
               Admin Dashboard
             </h1>
-            <p className="text-slate-400">
+            <p className="text-sm sm:text-base text-slate-400">
               Manage bookings, contacts, and testimonials
             </p>
           </div>
           <button
             onClick={handleLogout}
-            className="btn-secondary group"
+            className="btn-secondary group w-full sm:w-auto justify-center"
           >
             <LogOut className="w-5 h-5 mr-2 group-hover:-translate-x-1 transition-transform" />
             Logout
@@ -157,7 +197,7 @@ export default function Admin() {
         </motion.div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
           <StatCard
             icon={Calendar}
             label="Total Bookings"
@@ -184,9 +224,69 @@ export default function Admin() {
           />
         </div>
 
+        {/* Analytics Graph */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="card mb-6"
+        >
+          <h2 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
+            <TrendingUp className="w-5 h-5 text-primary" />
+            Visitor Analytics - Last 7 Days
+          </h2>
+          
+          {analyticsData.length === 0 ? (
+            <div className="text-center py-12 text-slate-400">
+              <Users className="w-16 h-16 mx-auto mb-4 opacity-20" />
+              <p>No visitor data yet. Data will appear as people visit your site.</p>
+            </div>
+          ) : (
+            <>
+              <ResponsiveContainer width="100%" height={300}>
+                <LineChart data={analyticsData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" />
+                  <XAxis 
+                    dataKey="date" 
+                    stroke="#94a3b8"
+                    style={{ fontSize: '12px' }}
+                  />
+                  <YAxis 
+                    stroke="#94a3b8"
+                    style={{ fontSize: '12px' }}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#1a1b25',
+                      border: '1px solid rgba(255,255,255,0.1)',
+                      borderRadius: '8px',
+                      color: '#fff'
+                    }}
+                  />
+                  <Line 
+                    type="monotone" 
+                    dataKey="visitors" 
+                    stroke="#a855f7" 
+                    strokeWidth={2}
+                    dot={{ fill: '#a855f7', r: 4 }}
+                    activeDot={{ r: 6 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+              
+              <div className="mt-4 p-4 bg-primary/10 border border-primary/20 rounded-lg">
+                <p className="text-sm text-slate-300">
+                  📊 Total visitors tracked: <span className="font-bold text-white">
+                    {analyticsData.reduce((sum, item) => sum + item.visitors, 0)}
+                  </span>
+                </p>
+              </div>
+            </>
+          )}
+        </motion.div>
+
         {/* Tabs */}
-        <div className="card mb-6">
-          <div className="flex gap-2 border-b border-white/10 pb-4">
+        <div className="card mb-6 overflow-hidden">
+          <div className="flex flex-col sm:flex-row gap-2 border-b border-white/10 pb-4 overflow-x-auto">
             {[
               { id: 'bookings', label: 'Bookings', icon: Calendar },
               { id: 'contacts', label: 'Contacts', icon: Mail },
@@ -197,7 +297,7 @@ export default function Admin() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative px-6 py-3 rounded-lg font-medium transition-all ${
+                  className={`relative px-4 sm:px-6 py-3 rounded-lg font-medium transition-all w-full sm:w-auto flex-shrink-0 ${
                     activeTab === tab.id
                       ? 'bg-primary text-white'
                       : 'text-slate-400 hover:text-white hover:bg-white/5'
@@ -235,52 +335,60 @@ export default function Admin() {
                         key={booking.id}
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="p-6 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 transition-all"
+                        className={`p-4 sm:p-6 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 transition-all ${booking.completed ? 'opacity-60' : ''}`}
                       >
-                        <div className="flex items-start justify-between mb-4">
-                          <div>
-                            <h3 className="text-lg font-semibold text-white mb-1">
+                        <div className="flex items-start justify-between gap-2 mb-4">
+                          <div className="flex-1 min-w-0">
+                            <h3 className="text-base sm:text-lg font-semibold text-white mb-1 truncate">
                               {booking.first_name} {booking.last_name}
+                              {booking.completed && <span className="ml-2 align-middle text-xs font-medium text-green-400">Done</span>}
                             </h3>
-                            <p className="text-sm text-slate-400">
+                            <p className="text-xs sm:text-sm text-slate-400">
                               {formatDate(booking.created_at)}
                             </p>
                           </div>
                           <button
-                            onClick={() => deleteItem('bookings', booking.id)}
-                            className="p-2 rounded-lg hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-colors"
+                            onClick={() => toggleBookingDone(booking)}
+                            className="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-green-500/15 text-green-400 hover:bg-green-500/25 transition-colors shrink-0"
                           >
-                            <Trash2 className="w-5 h-5" />
+                            {booking.completed ? 'Reopen' : 'Mark done'}
+                          </button>
+                          <button
+                            aria-label="Delete booking"
+                            onClick={() => deleteItem('bookings', booking.id)}
+                            className="p-2 rounded-lg hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-colors shrink-0"
+                          >
+                            <Trash2 className="w-4 h-4 sm:w-5 sm:h-5" />
                           </button>
                         </div>
 
-                        <div className="grid md:grid-cols-2 gap-4 text-sm">
-                          <div className="flex items-center gap-2 text-slate-300">
-                            <Mail className="w-4 h-4 text-primary" />
-                            {booking.email}
+                        <div className="grid sm:grid-cols-2 gap-3 sm:gap-4 text-xs sm:text-sm">
+                          <div className="flex items-center gap-2 text-slate-300 min-w-0">
+                            <Mail className="w-4 h-4 text-primary shrink-0" />
+                            <a href={`mailto:${booking.email}`} className="truncate hover:text-white">{booking.email}</a>
                           </div>
                           <div className="flex items-center gap-2 text-slate-300">
-                            <Phone className="w-4 h-4 text-primary" />
-                            {booking.phone}
+                            <Phone className="w-4 h-4 text-primary shrink-0" />
+                            <a href={`tel:${booking.phone}`} className="hover:text-white">{booking.phone}</a>
                           </div>
                           <div className="flex items-center gap-2 text-slate-300">
-                            <Calendar className="w-4 h-4 text-primary" />
-                            {booking.preferred_day}
+                            <Calendar className="w-4 h-4 text-primary shrink-0" />
+                            <span>{booking.preferred_day ? new Date(`${booking.preferred_day}T00:00:00`).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : ''}</span>
                           </div>
                           <div className="flex items-center gap-2 text-slate-300">
-                            <Clock className="w-4 h-4 text-primary" />
-                            {booking.preferred_time}
+                            <Clock className="w-4 h-4 text-primary shrink-0" />
+                            <span>{booking.preferred_time?.slice(0, 5)} (Brisbane)</span>
                           </div>
                         </div>
 
-                        <div className="mt-4 p-4 rounded-lg bg-white/5">
+                        <div className="mt-4 p-3 sm:p-4 rounded-lg bg-white/5">
                           <div className="flex items-start gap-2">
                             <MessageSquare className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-                            <p className="text-sm text-slate-300">{booking.topic}</p>
+                            <p className="text-xs sm:text-sm text-slate-300 whitespace-pre-line">{booking.topic}</p>
                           </div>
                         </div>
 
-                        <div className="mt-4 flex gap-2 text-xs">
+                        <div className="mt-4 flex flex-wrap gap-2 text-xs">
                           {booking.notify_sms && (
                             <span className="px-3 py-1 rounded-full bg-green-500/20 text-green-400">
                               SMS Notifications
@@ -309,32 +417,32 @@ export default function Admin() {
                         key={contact.id}
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="p-6 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 transition-all"
+                        className="p-4 sm:p-6 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 transition-all"
                       >
                         <div className="flex items-start justify-between mb-4">
-                          <div>
-                            <h3 className="text-lg font-semibold text-white mb-1">
+                          <div className="flex-1 min-w-0">
+                            <h3 className="text-base sm:text-lg font-semibold text-white mb-1 truncate">
                               {contact.name}
                             </h3>
-                            <p className="text-sm text-slate-400">
+                            <p className="text-xs sm:text-sm text-slate-400">
                               {formatDate(contact.created_at)}
                             </p>
                           </div>
                           <button
                             onClick={() => deleteItem('contacts', contact.id)}
-                            className="p-2 rounded-lg hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-colors"
+                            className="p-2 rounded-lg hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-colors shrink-0"
                           >
-                            <Trash2 className="w-5 h-5" />
+                            <Trash2 className="w-4 h-4 sm:w-5 sm:h-5" />
                           </button>
                         </div>
 
-                        <div className="flex items-center gap-2 text-slate-300 mb-4">
-                          <Mail className="w-4 h-4 text-primary" />
-                          {contact.email}
+                        <div className="flex items-center gap-2 text-slate-300 mb-4 min-w-0">
+                          <Mail className="w-4 h-4 text-primary shrink-0" />
+                          <a href={`mailto:${contact.email}`} className="text-xs sm:text-sm truncate hover:text-white">{contact.email}</a>
                         </div>
 
-                        <div className="p-4 rounded-lg bg-white/5">
-                          <p className="text-sm text-slate-300 whitespace-pre-wrap">
+                        <div className="p-3 sm:p-4 rounded-lg bg-white/5">
+                          <p className="text-xs sm:text-sm text-slate-300 whitespace-pre-wrap break-words">
                             {contact.message}
                           </p>
                         </div>
@@ -355,42 +463,42 @@ export default function Admin() {
                         key={testimonial.id}
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="p-6 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 transition-all"
+                        className="p-4 sm:p-6 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 transition-all"
                       >
-                        <div className="flex items-start justify-between mb-4">
-                          <div>
-                            <h3 className="text-lg font-semibold text-white mb-1">
+                        <div className="flex items-start justify-between mb-4 gap-2">
+                          <div className="flex-1 min-w-0">
+                            <h3 className="text-base sm:text-lg font-semibold text-white mb-1 truncate">
                               {testimonial.name}
                             </h3>
-                            <p className="text-sm text-slate-400">
+                            <p className="text-xs sm:text-sm text-slate-400">
                               {formatDate(testimonial.created_at)}
                             </p>
                           </div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 shrink-0">
                             {!testimonial.approved && (
                               <button
                                 onClick={() => approveTestimonial(testimonial.id)}
-                                className="px-4 py-2 rounded-lg bg-green-500/20 hover:bg-green-500/30 text-green-400 text-sm font-medium transition-colors"
+                                className="px-3 sm:px-4 py-2 rounded-lg bg-green-500/20 hover:bg-green-500/30 text-green-400 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
                               >
                                 <CheckCircle className="w-4 h-4 inline mr-1" />
-                                Approve
+                                <span className="hidden sm:inline">Approve</span>
                               </button>
                             )}
                             <button
                               onClick={() => deleteItem('testimonials', testimonial.id)}
                               className="p-2 rounded-lg hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-colors"
                             >
-                              <Trash2 className="w-5 h-5" />
+                              <Trash2 className="w-4 h-4 sm:w-5 sm:h-5" />
                             </button>
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-4 mb-4">
+                        <div className="flex flex-wrap items-center gap-4 mb-4">
                           <div className="flex gap-1">
                             {[...Array(5)].map((_, i) => (
                               <Star
                                 key={i}
-                                className={`w-5 h-5 ${
+                                className={`w-4 h-4 sm:w-5 sm:h-5 ${
                                   i < testimonial.rating
                                     ? 'fill-yellow-400 text-yellow-400'
                                     : 'text-slate-600'
@@ -406,14 +514,14 @@ export default function Admin() {
                         </div>
 
                         {testimonial.email && (
-                          <div className="flex items-center gap-2 text-slate-300 mb-4 text-sm">
-                            <Mail className="w-4 h-4 text-primary" />
-                            {testimonial.email}
+                          <div className="flex items-center gap-2 text-slate-300 mb-4 text-xs sm:text-sm min-w-0">
+                            <Mail className="w-4 h-4 text-primary shrink-0" />
+                            <span className="truncate">{testimonial.email}</span>
                           </div>
                         )}
 
-                        <div className="p-4 rounded-lg bg-white/5">
-                          <p className="text-sm text-slate-300 whitespace-pre-wrap italic">
+                        <div className="p-3 sm:p-4 rounded-lg bg-white/5">
+                          <p className="text-xs sm:text-sm text-slate-300 whitespace-pre-wrap italic break-words">
                             "{testimonial.message}"
                           </p>
                         </div>

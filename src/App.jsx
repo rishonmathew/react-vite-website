@@ -1,61 +1,72 @@
+import { Suspense, lazy, useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { MotionConfig } from 'framer-motion'
 
 import Layout from './assets/components/Layout'
 import ProtectedRoute from './assets/components/ProtectedRoute'
 import ScrollToTop from './assets/components/ScrollToTop'
+import Spinner from './assets/components/Spinner'
+import { trackPageView } from './assets/lib/trackPageView'
 
 import Home from './pages/Home'
-import Services from './pages/Services'
-import Calculator from './pages/Calculator'
-import Booking from './pages/Booking'
-import Contact from './pages/Contact'
-import Admin from './pages/Admin'
-import Login from './pages/Login'
-import Review from './pages/Review'
+const Services = lazy(() => import('./pages/Services'))
+const Calculator = lazy(() => import('./pages/Calculator'))
+const Booking = lazy(() => import('./pages/Booking'))
+const Contact = lazy(() => import('./pages/Contact'))
+const About = lazy(() => import('./pages/About'))
+const Legal = lazy(() => import('./pages/Legal'))
+const Review = lazy(() => import('./pages/Review'))
+const NotFound = lazy(() => import('./pages/NotFound'))
+// Staff-only pages are split out so visitors never download the dashboard code
+const Admin = lazy(() => import('./pages/Admin'))
+const Login = lazy(() => import('./pages/Login'))
 
-function AnimatedRoutes() {
-  const location = useLocation()
-
+function PageFallback() {
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={location.pathname}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -20 }}
-        transition={{ 
-          duration: 0.3,
-          ease: [0.22, 1, 0.36, 1]
-        }}
-      >
-        <Routes location={location}>
-          <Route path="/" element={<Home />} />
-          <Route path="/services" element={<Services />} />
-          <Route path="/calculator" element={<Calculator />} />
-          <Route path="/booking" element={<Booking />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/review" element={<Review />} />
-          <Route
-            path="/admin"
-            element={
-              <ProtectedRoute>
-                <Admin />
-              </ProtectedRoute>
-            }
-          />
-        </Routes>
-      </motion.div>
-    </AnimatePresence>
+    <div className="flex min-h-[60vh] items-center justify-center text-brand-600">
+      <Spinner className="h-8 w-8" />
+    </div>
   )
 }
 
 export default function App() {
+  const location = useLocation()
+
+  useEffect(() => {
+    trackPageView(location.pathname)
+  }, [location.pathname])
+
+  const isStaff = location.pathname.startsWith('/admin') || location.pathname.startsWith('/login')
+
+  const routes = (
+    <Suspense fallback={<PageFallback />}>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/services" element={<Services />} />
+        <Route path="/calculator" element={<Calculator />} />
+        <Route path="/booking" element={<Booking />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/legal" element={<Legal />} />
+        <Route path="/review" element={<Review />} />
+        <Route path="/login" element={<Login />} />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <Admin />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
+  )
+
   return (
-    <Layout>
+    <MotionConfig reducedMotion="user">
       <ScrollToTop />
-      <AnimatedRoutes />
-    </Layout>
+      {isStaff ? <div className="theme-dark min-h-screen">{routes}</div> : <Layout>{routes}</Layout>}
+    </MotionConfig>
   )
 }

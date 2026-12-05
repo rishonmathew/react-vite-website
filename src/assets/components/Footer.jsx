@@ -1,209 +1,128 @@
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { 
-  Phone, 
-  Mail, 
-  MapPin, 
-  Clock, 
-  Facebook, 
-  Linkedin, 
-  Twitter,
-  Instagram,
-  ExternalLink
-} from 'lucide-react'
+import { Phone, Mail, Clock, MapPin, Facebook, Instagram, Linkedin } from 'lucide-react'
+import { site } from '../../data/site'
+import { services } from '../../data/services'
+import { Logo } from './Navbar'
+
+const socialIcons = { Facebook, Instagram, LinkedIn: Linkedin }
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear()
+  const year = new Date().getFullYear()
 
-  const footerLinks = {
-    services: [
-      { label: 'First Home Buyers', to: '/services' },
-      { label: 'Refinancing', to: '/services' },
-      { label: 'Investment Loans', to: '/services' },
-      { label: 'Self-Employed', to: '/services' },
-    ],
-    company: [
-      { label: 'About Us', to: '/' },
-      { label: 'Our Services', to: '/services' },
-      { label: 'Loan Calculator', to: '/calculator' },
-      { label: 'Book Consultation', to: '/booking' },
-    ],
-    support: [
-      { label: 'Contact Us', to: '/contact' },
-      { label: 'Leave a Review', to: '/review' },
-      { label: 'FAQ', to: '/' },
-      { label: 'Resources', to: '/' },
-    ],
-  }
-
-  const socialLinks = [
-    { icon: Facebook, href: '#', label: 'Facebook' },
-    { icon: Instagram, href: '#', label: 'Instagram' },
-    { icon: Linkedin, href: '#', label: 'LinkedIn' },
-    { icon: Twitter, href: '#', label: 'Twitter' },
+  const columns = [
+    {
+      title: 'Home loans',
+      links: services.map((s) => ({ label: s.title, to: `/services#${s.id}` })),
+    },
+    {
+      title: 'Company',
+      links: [
+        { label: 'About us', to: '/about' },
+        { label: 'Repayment calculator', to: '/calculator' },
+        { label: 'Book a consultation', to: '/booking' },
+        { label: 'Contact', to: '/contact' },
+        { label: 'Leave a review', to: '/review' },
+      ],
+    },
+    {
+      title: 'Legal',
+      links: [
+        { label: 'Credit Guide', to: '/legal#credit-guide' },
+        { label: 'Privacy policy', to: '/legal#privacy' },
+        { label: 'Complaints', to: '/legal#complaints' },
+        { label: 'Disclaimer', to: '/legal#disclaimer' },
+      ],
+    },
   ]
 
   return (
-    <footer className="relative bg-gradient-to-b from-dark to-dark-lighter border-t border-white/5">
-      {/* Decorative Top Border */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary to-transparent" />
-
-      <div className="max-w-7xl mx-auto px-6">
-        
-        {/* Main Footer Content */}
-        <div className="py-16 lg:py-20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12">
-          
-          {/* Brand Column */}
-          <div className="lg:col-span-4">
-            <Link to="/" className="inline-flex items-center gap-3 group mb-6">
-              <img 
-                src="/logo.png" 
-                alt="Asthi Mortgage Group" 
-                className="h-14 w-auto"
-              />
-            </Link>
-            
-            <p className="text-slate-300 text-sm leading-relaxed mb-6">
-              Expert mortgage brokers helping Australians secure the right home loan. 
-              We compare lenders, explain your options, and guide you through every step.
-            </p>
-
-            {/* Contact Info */}
-            <div className="space-y-3 text-sm">
-              <div className="flex items-start gap-3 text-slate-300">
-                <Phone className="w-4 h-4 mt-1 text-primary shrink-0" />
-                <div>
-                  <div className="font-medium text-white">Phone</div>
-                  <div>+61 4XX XXX XXX</div>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 text-slate-300">
-                <Mail className="w-4 h-4 mt-1 text-primary shrink-0" />
-                <div>
-                  <div className="font-medium text-white">Email</div>
-                  <div>hello@asthimortgage.com.au</div>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 text-slate-300">
-                <Clock className="w-4 h-4 mt-1 text-primary shrink-0" />
-                <div>
-                  <div className="font-medium text-white">Business Hours</div>
-                  <div>Mon - Fri, 9:00am - 5:00pm AEST</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Services Links */}
-          <div className="lg:col-span-2">
-            <h3 className="text-white font-semibold mb-4">Services</h3>
-            <ul className="space-y-3">
-              {footerLinks.services.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    to={link.to}
-                    className="text-sm text-slate-300 hover:text-white transition-colors inline-flex items-center gap-2 group"
-                  >
-                    <span className="w-1 h-1 rounded-full bg-primary group-hover:w-2 transition-all" />
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Company Links */}
-          <div className="lg:col-span-3">
-            <h3 className="text-white font-semibold mb-4">Company</h3>
-            <ul className="space-y-3">
-              {footerLinks.company.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    to={link.to}
-                    className="text-sm text-slate-300 hover:text-white transition-colors inline-flex items-center gap-2 group"
-                  >
-                    <span className="w-1 h-1 rounded-full bg-primary group-hover:w-2 transition-all" />
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Support Links */}
-          <div className="lg:col-span-3">
-            <h3 className="text-white font-semibold mb-4">Support</h3>
-            <ul className="space-y-3 mb-6">
-              {footerLinks.support.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    to={link.to}
-                    className="text-sm text-slate-300 hover:text-white transition-colors inline-flex items-center gap-2 group"
-                  >
-                    <span className="w-1 h-1 rounded-full bg-primary group-hover:w-2 transition-all" />
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-
-            {/* Social Links */}
-            <div>
-              <h4 className="text-white font-semibold mb-3 text-sm">Follow Us</h4>
-              <div className="flex items-center gap-2">
-                {socialLinks.map((social) => {
-                  const Icon = social.icon
-                  return (
-                    <motion.a
-                      key={social.label}
-                      href={social.href}
-                      whileHover={{ scale: 1.1, y: -2 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="w-9 h-9 rounded-lg bg-white/5 hover:bg-primary/20 border border-white/10 hover:border-primary/30 flex items-center justify-center text-slate-300 hover:text-white transition-all"
-                      aria-label={social.label}
-                    >
-                      <Icon className="w-4 h-4" />
-                    </motion.a>
-                  )
-                })}
-              </div>
-            </div>
-          </div>
+    <footer className="bg-brand-950 text-brand-100 pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-0">
+      <div className="wrap grid gap-12 py-14 sm:py-16 lg:grid-cols-12 lg:gap-8">
+        <div className="lg:col-span-4">
+          <Link to="/" aria-label={`${site.name} home`} className="inline-block">
+            <Logo light />
+          </Link>
+          <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-brand-200">
+            A Brisbane mortgage broker comparing home loans from {site.lenderCount} lenders, so you get a loan that fits your life,
+            not just the bank’s sales target.
+          </p>
+          <ul className="mt-6 space-y-3 text-[15px]">
+            <li>
+              <a href={site.phoneHref} className="flex items-center gap-3 hover:text-white">
+                <Phone className="h-4 w-4 text-gold-400" /> {site.phone}
+              </a>
+            </li>
+            <li>
+              <a href={site.emailHref} className="flex items-center gap-3 break-all hover:text-white">
+                <Mail className="h-4 w-4 shrink-0 text-gold-400" /> {site.email}
+              </a>
+            </li>
+            <li className="flex items-center gap-3">
+              <Clock className="h-4 w-4 text-gold-400" /> {site.hours}
+            </li>
+            <li className="flex items-center gap-3">
+              <MapPin className="h-4 w-4 text-gold-400" /> {site.location}
+            </li>
+          </ul>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="border-t border-white/5 py-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm">
-            <div className="text-slate-400">
-              © {currentYear} Asthi Mortgage Group. All rights reserved.
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8">
+          {columns.map((col) => (
+            <div key={col.title}>
+              <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-white">{col.title}</h3>
+              <ul className="mt-4 space-y-1">
+                {col.links.map((l) => (
+                  <li key={l.label}>
+                    <Link to={l.to} className="inline-block py-1.5 text-[15px] text-brand-200 hover:text-white">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-            
-            <div className="flex items-center gap-6">
-              <button className="text-slate-400 hover:text-white transition-colors">
-                Privacy Policy
-              </button>
-              <button className="text-slate-400 hover:text-white transition-colors">
-                Terms of Service
-              </button>
-              <button className="text-slate-400 hover:text-white transition-colors">
-                Disclaimer
-              </button>
+          ))}
+          <div className="col-span-2 sm:col-span-3">
+            <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-white">Follow us</h3>
+            <div className="mt-4 flex gap-2">
+              {site.socials.map((s) => {
+                const Icon = socialIcons[s.label]
+                return (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={s.label}
+                    className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-brand-100 transition hover:border-white/30 hover:text-white"
+                  >
+                    <Icon className="h-5 w-5" />
+                  </a>
+                )
+              })}
             </div>
-          </div>
-
-          {/* Disclaimer */}
-          <div className="mt-6 p-4 rounded-lg bg-white/5 border border-white/5">
-            <p className="text-xs text-slate-400 leading-relaxed">
-              <strong className="text-slate-300">Disclaimer:</strong> This information is general in nature and does not constitute personal financial advice. 
-              We recommend speaking with a licensed mortgage broker to discuss your individual circumstances. 
-              Asthi Mortgage Group is not a lender. Credit and lending criteria, fees and charges apply.
-            </p>
           </div>
         </div>
       </div>
 
-      {/* Decorative Bottom Gradient */}
-      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+      <div className="border-t border-white/10">
+        <div className="wrap space-y-4 py-8 text-[13px] leading-relaxed text-brand-300">
+          <p>
+            {site.name} | Credit Representative Number {site.creditRepNumber} of {site.licenseeName}, Australian Credit
+            Licence {site.aclNumber}.
+          </p>
+          <p>
+            The information on this website is general in nature and does not take into account your objectives, financial
+            situation or needs. Calculator results are estimates only. All loans are subject to lender approval, and lending
+            criteria, fees and charges apply. We are a broker, not a lender.
+          </p>
+          <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:items-center sm:justify-between">
+            <p>© {year} {site.name}. All rights reserved.</p>
+            <Link to="/login" className="text-brand-400 hover:text-white">
+              Staff login
+            </Link>
+          </div>
+        </div>
+      </div>
     </footer>
   )
 }

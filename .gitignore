@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 
 .vercel
+
+# Local copy of the old v1 site (v1 is already in git history)
+_v1-backup

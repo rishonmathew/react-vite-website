@@ -1,53 +1,26 @@
 import { motion } from 'framer-motion'
-import { useInView } from 'framer-motion'
-import { useRef } from 'react'
 
-export default function AnimatedSection({ 
-  children, 
-  className = '', 
-  delay = 0,
-  direction = 'up' // 'up', 'down', 'left', 'right', 'fade'
-}) {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: '-100px' })
+// Gentle reveal on scroll. Content is visible by default for people who prefer reduced motion
+// (handled by <MotionConfig reducedMotion="user"> in App).
+const offsets = {
+  up: { y: 24 },
+  down: { y: -24 },
+  left: { x: -24 },
+  right: { x: 24 },
+  fade: {},
+}
 
-  const variants = {
-    up: {
-      hidden: { opacity: 0, y: 50 },
-      visible: { opacity: 1, y: 0 }
-    },
-    down: {
-      hidden: { opacity: 0, y: -50 },
-      visible: { opacity: 1, y: 0 }
-    },
-    left: {
-      hidden: { opacity: 0, x: -50 },
-      visible: { opacity: 1, x: 0 }
-    },
-    right: {
-      hidden: { opacity: 0, x: 50 },
-      visible: { opacity: 1, x: 0 }
-    },
-    fade: {
-      hidden: { opacity: 0 },
-      visible: { opacity: 1 }
-    }
-  }
-
+export default function AnimatedSection({ children, className = '', delay = 0, direction = 'up', as = 'div' }) {
+  const Tag = motion[as] || motion.div
   return (
-    <motion.div
-      ref={ref}
-      initial="hidden"
-      animate={isInView ? 'visible' : 'hidden'}
-      variants={variants[direction]}
-      transition={{
-        duration: 0.6,
-        delay,
-        ease: [0.22, 1, 0.36, 1] // Custom easing
-      }}
+    <Tag
+      initial={{ opacity: 0, ...offsets[direction] }}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
-    </motion.div>
+    </Tag>
   )
 }

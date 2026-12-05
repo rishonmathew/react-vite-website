@@ -3,463 +3,229 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   Global Base Styles
+   v2 base
    ========================================================================== */
 
 @layer base {
-  body {
-    background-color: #111218;
-    color: rgb(241, 245, 249);
-    font-family: 'Inter', system-ui, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    background-image: 
-      radial-gradient(circle at 10% 20%, rgba(72, 41, 122, 0.08) 0%, transparent 50%),
-      radial-gradient(circle at 90% 80%, rgba(72, 41, 122, 0.06) 0%, transparent 50%);
-    background-attachment: fixed;
-  }
-  
   html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     scroll-behavior: smooth;
-    overflow-x: hidden;
+    scroll-padding-top: 5.5rem; /* keeps anchor targets clear of the sticky header */
   }
-  
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Poppins', system-ui, sans-serif;
-    font-weight: 700;
+
+  body {
+    @apply bg-white text-ink font-sans antialiased;
+    font-size: 1rem;
+    line-height: 1.65;
+    overflow-x: clip;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display text-ink;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  p { text-wrap: pretty; }
+
+  ::selection { @apply bg-gold-300 text-ink; }
+
+  :focus-visible {
+    outline: 3px solid theme('colors.gold.400');
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* iOS zooms into inputs under 16px, so keep form text at 16px */
+  input, select, textarea { font-size: 16px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 /* ==========================================================================
-   Custom Component Styles
+   v2 components
    ========================================================================== */
 
 @layer components {
-  
-  /* Container */
-  .container-page {
-    @apply max-w-7xl mx-auto px-6 lg:px-8 py-16 lg:py-24;
+  /* Layout */
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8;
   }
-  
-  /* Sophisticated Card */
-  .card {
-    position: relative;
-    background: linear-gradient(to bottom right, #1a1b25, #111218);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 1rem;
-    padding: 2rem;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(4px);
-    transition: all 0.3s ease;
-    background-image: 
-      linear-gradient(to bottom right, #1a1b25, #111218),
-      url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+  .section {
+    @apply py-16 sm:py-20 lg:py-24;
   }
-  
-  .card:hover {
-    border-color: rgba(255, 255, 255, 0.1);
-    box-shadow: 0 0 20px rgba(72, 41, 122, 0.4);
+
+  /* Type */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-brand-600;
   }
-  
-  .card-hover {
-    position: relative;
-    background: linear-gradient(to bottom right, #1a1b25, #111218);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 1rem;
-    padding: 2rem;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(4px);
-    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-    background-image: 
-      linear-gradient(to bottom right, #1a1b25, #111218),
-      url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+  .eyebrow-light {
+    @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-gold-300;
   }
-  
-  .card-hover:hover {
-    transform: scale(1.02) translateY(-4px);
-    border-color: rgba(255, 255, 255, 0.1);
-    box-shadow: 0 0 20px rgba(72, 41, 122, 0.4);
+  .h-display {
+    @apply text-[2.5rem] leading-[1.05] sm:text-6xl lg:text-7xl;
+    font-weight: 800;
+    letter-spacing: -0.035em;
   }
-  
-  /* Glass Card */
-  .card-glass {
-    position: relative;
-    backdrop-filter: blur(12px);
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 1rem;
-    padding: 2rem;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+  .h-page {
+    @apply text-[2rem] leading-[1.1] sm:text-5xl;
+    letter-spacing: -0.03em;
   }
-  
-  /* Premium Button */
-  .btn-primary {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 9999px;
-    padding: 1rem 2rem;
-    font-size: 1rem;
-    font-weight: 600;
-    background: linear-gradient(to right, #48297A, #6B42B0);
-    color: white;
-    overflow: hidden;
-    transition: all 0.3s ease;
+  .h-section {
+    @apply text-[1.75rem] leading-[1.15] sm:text-4xl lg:text-[2.75rem];
+    letter-spacing: -0.03em;
   }
-  
-  .btn-primary:hover {
-    box-shadow: 0 0 40px rgba(72, 41, 122, 0.6);
-    transform: scale(1.05);
+  .h-card {
+    @apply text-lg sm:text-xl font-bold leading-snug;
+    letter-spacing: -0.01em;
   }
-  
-  .btn-primary:active {
-    transform: scale(0.95);
+  .lead {
+    @apply text-base sm:text-lg text-ink-600 leading-relaxed;
   }
-  
-  .btn-primary::before {
-    content: '';
-    @apply absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent;
-    transform: translateX(-100%);
-    transition: transform 0.6s;
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 py-3
+           text-[15px] font-bold leading-none transition duration-200
+           active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
   }
-  
-  .btn-primary:hover::before {
-    transform: translateX(100%);
+  .btn-gold {
+    @apply btn bg-gold-400 text-ink shadow-[0_6px_20px_-6px_rgba(245,179,0,0.6)] hover:bg-gold-300;
   }
-  
-  .btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 9999px;
-    padding: 1rem 2rem;
-    font-size: 1rem;
-    font-weight: 600;
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    color: white;
-    backdrop-filter: blur(4px);
-    transition: all 0.3s ease;
+  .btn-brand {
+    @apply btn bg-brand-700 text-white shadow-[0_6px_20px_-8px_rgba(58,49,123,0.7)] hover:bg-brand-600;
   }
-  
-  .btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(255, 255, 255, 0.3);
+  .btn-outline {
+    @apply btn border-2 border-line bg-white text-ink hover:border-brand-300 hover:bg-brand-50;
   }
-  
-  /* Form Inputs */
-  .input {
-    width: 100%;
-    border-radius: 0.75rem;
-    background: rgba(26, 27, 37, 0.5);
-    backdrop-filter: blur(4px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 0.875rem 1rem;
-    color: white;
-    transition: all 0.2s ease;
+  .btn-outline-light {
+    @apply btn border-2 border-white/25 text-white hover:border-white/60 hover:bg-white/10;
   }
-  
-  .input::placeholder {
-    color: rgb(100, 116, 139);
+  .link-arrow {
+    @apply inline-flex items-center gap-1.5 font-bold text-brand-700 hover:text-brand-500 transition-colors;
   }
-  
-  .input:focus {
-    outline: none;
-    border-color: #48297A;
-    box-shadow: 0 0 0 3px rgba(72, 41, 122, 0.5);
+
+  /* Surfaces */
+  .panel {
+    @apply rounded-3xl border border-line bg-white p-6 shadow-soft sm:p-8;
   }
-  
-  .textarea {
-    width: 100%;
-    border-radius: 0.75rem;
-    background: rgba(26, 27, 37, 0.5);
-    backdrop-filter: blur(4px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 0.875rem 1rem;
-    color: white;
-    resize: none;
-    transition: all 0.2s ease;
+  .panel-hover {
+    @apply panel transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-lift;
   }
-  
-  .textarea::placeholder {
-    color: rgb(100, 116, 139);
+  .icon-badge {
+    @apply inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-700;
   }
-  
-  .textarea:focus {
-    outline: none;
-    border-color: #48297A;
-    box-shadow: 0 0 0 3px rgba(72, 41, 122, 0.5);
+  .icon-badge-gold {
+    @apply inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gold-100 text-gold-600;
   }
-  
-  .label {
-    display: block;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: rgb(203, 213, 225);
-    margin-bottom: 0.5rem;
-    letter-spacing: 0.025em;
+  .chip {
+    @apply inline-flex min-h-[40px] items-center gap-2 rounded-full border border-line bg-white px-4 py-2
+           text-sm font-semibold text-ink-700 transition hover:border-brand-300 hover:bg-brand-50;
   }
-  
-  /* Badge */
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    border-radius: 9999px;
-    padding: 0.5rem 1rem;
-    font-size: 0.875rem;
-    font-weight: 500;
-    background: linear-gradient(to right, rgba(72, 41, 122, 0.2), rgba(107, 66, 176, 0.2));
-    border: 1px solid rgba(72, 41, 122, 0.3);
-    color: rgb(226, 232, 240);
-    backdrop-filter: blur(4px);
+  .chip-active {
+    @apply border-brand-700 bg-brand-700 text-white hover:bg-brand-600 hover:border-brand-600;
   }
-  
-  .badge-gold {
-    background: linear-gradient(to right, rgba(234, 179, 8, 0.2), rgba(245, 158, 11, 0.2));
-    border: 1px solid rgba(234, 179, 8, 0.3);
+
+  /* Forms */
+  .field-label {
+    @apply mb-2 block text-sm font-semibold text-ink-700;
   }
-  
-  /* Section Header */
-  .section-header {
-    font-size: 2.25rem;
-    line-height: 2.5rem;
-    font-family: 'Poppins', system-ui, sans-serif;
-    font-weight: 700;
-    margin-bottom: 1.5rem;
-    background: linear-gradient(to right, white, rgb(241, 245, 249), rgb(203, 213, 225));
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
+  .field {
+    @apply block w-full min-h-[50px] rounded-xl border border-line bg-white px-4 py-3 text-ink
+           placeholder:text-ink-400 transition
+           focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100;
   }
-  
-  @media (min-width: 1024px) {
-    .section-header {
-      font-size: 3rem;
-      line-height: 1;
-    }
+  .check {
+    @apply mt-0.5 h-5 w-5 shrink-0 rounded border-line accent-brand-700;
   }
-  
-  .section-subheader {
-    font-size: 1.125rem;
-    line-height: 1.75rem;
-    color: rgb(203, 213, 225);
-    max-width: 48rem;
+
+  /* Decorative */
+  .dot-grid {
+    background-image: radial-gradient(rgba(255,255,255,0.09) 1px, transparent 1px);
+    background-size: 22px 22px;
   }
-  
-  @media (min-width: 1024px) {
-    .section-subheader {
-      font-size: 1.25rem;
-      line-height: 1.75rem;
-    }
+  .hero-bg {
+    background:
+      radial-gradient(60rem 30rem at 85% -10%, rgba(128,119,199,0.35), transparent 60%),
+      radial-gradient(40rem 24rem at -10% 110%, rgba(245,179,0,0.14), transparent 60%),
+      linear-gradient(180deg, #211C4C 0%, #1B1740 100%);
   }
-  
-  /* Decorative Elements */
-  .gradient-border {
-    @apply relative;
-  }
-  
-  .gradient-border::before {
-    content: '';
-    @apply absolute inset-0 rounded-2xl p-[1px] bg-gradient-to-r from-primary via-primary-light to-primary;
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-  }
-  
-  /* Animated Gradient Background */
-  .animated-gradient {
-    background: linear-gradient(
-      270deg,
-      rgba(72, 41, 122, 0.1),
-      rgba(107, 66, 176, 0.1),
-      rgba(72, 41, 122, 0.1)
-    );
-    background-size: 200% 200%;
-    animation: gradient-shift 8s ease infinite;
-  }
-  
-  @keyframes gradient-shift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-  
-  /* Animated Gradient Text with Shimmer */
-  .animated-gradient-text {
-    background: linear-gradient(
-      90deg,
-      #a855f7 0%,
-      #ec4899 25%,
-      #8b5cf6 50%,
-      #06b6d4 75%,
-      #a855f7 100%
-    );
-    background-size: 200% auto;
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: shine 3s linear infinite;
-  }
-  
-  @keyframes shine {
-    0% {
-      background-position: 0% center;
-    }
-    100% {
-      background-position: 200% center;
-    }
-  }
-  
-  /* Floating Animation */
-  .float {
-    animation: float 6s ease-in-out infinite;
-  }
-  
-  @keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-20px); }
-  }
-  
-  /* Shimmer Effect */
-  .shimmer {
-    @apply relative overflow-hidden;
-  }
-  
-  .shimmer::after {
-    content: '';
-    @apply absolute inset-0;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.1) 50%,
-      transparent 100%
-    );
-    animation: shimmer 3s infinite;
-  }
-  
-  @keyframes shimmer {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(100%); }
-  }
-  
-  /* Grid Pattern Background */
-  .grid-pattern {
-    background-image: 
-      linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-    background-size: 50px 50px;
-  }
-  
-  /* Stat Card */
-  .stat-card {
-    position: relative;
-    background: linear-gradient(to bottom right, #1a1b25, #111218);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 1rem;
-    padding: 2rem;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(4px);
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  
-  .stat-value {
-    font-size: 2.25rem;
-    line-height: 2.5rem;
-    font-family: 'Poppins', system-ui, sans-serif;
-    font-weight: 700;
-    background: linear-gradient(to right, #6B42B0, white);
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-  }
-  
-  @media (min-width: 1024px) {
-    .stat-value {
-      font-size: 3rem;
-      line-height: 1;
-    }
-  }
-  
-  .stat-label {
-    font-size: 0.875rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: rgb(148, 163, 184);
-  }
-  
-  /* Scroll Reveal */
-  .reveal {
-    @apply opacity-0 translate-y-12;
-    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-  }
-  
-  .reveal.active {
-    @apply opacity-100 translate-y-0;
-  }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
 }
 
 /* ==========================================================================
-   Utility Classes
+   Legacy dark styles, scoped to the admin dashboard and login (.theme-dark)
    ========================================================================== */
 
-@layer utilities {
-  
-  /* Text Gradient */
-  .text-gradient {
-    @apply bg-gradient-to-r from-primary-light via-primary to-primary-dark
-           bg-clip-text text-transparent;
-  }
-  
-  .text-gradient-gold {
-    @apply bg-gradient-to-r from-yellow-300 via-yellow-500 to-amber-600
-           bg-clip-text text-transparent;
-  }
-  
-  /* Backdrop Blur Utilities */
-  .backdrop-blur-light {
-    backdrop-filter: blur(8px);
-  }
-  
-  .backdrop-blur-medium {
-    backdrop-filter: blur(12px);
-  }
-  
-  .backdrop-blur-heavy {
-    backdrop-filter: blur(20px);
-  }
-  
-  /* Custom Scrollbar */
-  .custom-scrollbar::-webkit-scrollbar {
-    width: 8px;
-  }
-  
-  .custom-scrollbar::-webkit-scrollbar-track {
-    @apply bg-dark-lighter;
-  }
-  
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    @apply bg-primary/50 rounded-full;
-  }
-  
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    @apply bg-primary/70;
-  }
+.theme-dark {
+  background-color: #111218;
+  color: rgb(241, 245, 249);
 }
-
-/* ==========================================================================
-   Print Styles
-   ========================================================================== */
-
-@media print {
-  body {
-    @apply bg-white text-black;
-  }
-  
-  .no-print {
-    display: none !important;
-  }
+.theme-dark h1, .theme-dark h2, .theme-dark h3, .theme-dark h4 { color: #fff; }
+.theme-dark .card,
+.theme-dark .card-hover {
+  position: relative;
+  background: linear-gradient(to bottom right, #1a1b25, #111218);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
+@media (min-width: 640px) {
+  .theme-dark .card, .theme-dark .card-hover { padding: 2rem; }
+}
+.theme-dark .card-hover:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.theme-dark .btn-primary,
+.theme-dark .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 9999px;
+  padding: 0.85rem 1.75rem;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+.theme-dark .btn-primary { background: #FFC83D; color: #17152E; }
+.theme-dark .btn-primary:hover { background: #FFD66B; }
+.theme-dark .btn-secondary { border: 2px solid rgba(255, 255, 255, 0.2); color: #fff; }
+.theme-dark .btn-secondary:hover { background: rgba(255, 255, 255, 0.06); }
+.theme-dark .input,
+.theme-dark .textarea {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 0.75rem;
+  background: rgba(26, 27, 37, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 0.75rem 1rem;
+  color: #fff;
+}
+.theme-dark .input:focus,
+.theme-dark .textarea:focus {
+  outline: none;
+  border-color: #8077C7;
+  box-shadow: 0 0 0 3px rgba(128, 119, 199, 0.35);
+}
+.theme-dark .label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: rgb(203, 213, 225);
+  margin-bottom: 0.5rem;
+}
+.theme-dark .text-primary { color: #A7A0DC; }

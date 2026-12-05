@@ -27,3 +27,6 @@ dist-ssr
 
 # Local copy of the old v1 site (v1 is already in git history)
 _v1-backup
+
+# Upload bundle for Namecheap
+asthi-site-upload.zip

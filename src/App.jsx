@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import { MotionConfig } from 'framer-motion'
 
 import Layout from './assets/components/Layout'
@@ -7,6 +7,7 @@ import ProtectedRoute from './assets/components/ProtectedRoute'
 import ScrollToTop from './assets/components/ScrollToTop'
 import Spinner from './assets/components/Spinner'
 import { trackPageView } from './assets/lib/trackPageView'
+import supabase from './assets/lib/supabaseClient'
 
 import Home from './pages/Home'
 const Services = lazy(() => import('./pages/Services'))
@@ -20,6 +21,7 @@ const NotFound = lazy(() => import('./pages/NotFound'))
 // Staff-only pages are split out so visitors never download the dashboard code
 const Admin = lazy(() => import('./pages/Admin'))
 const Login = lazy(() => import('./pages/Login'))
+const ResetPassword = lazy(() => import('./pages/ResetPassword'))
 
 function PageFallback() {
   return (
@@ -36,7 +38,16 @@ export default function App() {
     trackPageView(location.pathname)
   }, [location.pathname])
 
-  const isStaff = location.pathname.startsWith('/admin') || location.pathname.startsWith('/login')
+  // A password reset link can land on any page (e.g. the home page); send it to the reset form
+  const navigate = useNavigate()
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') navigate('/reset-password', { replace: true })
+    })
+    return () => data.subscription.unsubscribe()
+  }, [navigate])
+
+  const isStaff = location.pathname.startsWith('/admin') || location.pathname.startsWith('/login') || location.pathname.startsWith('/reset-password')
 
   const routes = (
     <Suspense fallback={<PageFallback />}>
@@ -50,6 +61,7 @@ export default function App() {
         <Route path="/legal" element={<Legal />} />
         <Route path="/review" element={<Review />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route
           path="/admin"
           element={

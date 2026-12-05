@@ -10,7 +10,27 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [notice, setNotice] = useState('')
   const navigate = useNavigate()
+
+  const handleForgot = async () => {
+    setError('')
+    setNotice('')
+    if (!email) {
+      setError('Type your email address above first, then click "Forgot password?" again.')
+      return
+    }
+    setLoading(true)
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    })
+    setLoading(false)
+    if (error) {
+      setError(error.message || 'Could not send the reset email. Please try again.')
+      return
+    }
+    setNotice('If that email belongs to an admin account, a reset link is on its way. Check your inbox and spam folder.')
+  }
 
   const handleLogin = async (e) => {
     e.preventDefault()
@@ -104,6 +124,16 @@ export default function Login() {
                 </button>
               </div>
             </div>
+
+            <div className="-mt-3 text-right">
+              <button type="button" onClick={handleForgot} className="text-sm font-semibold text-slate-300 hover:text-white underline underline-offset-2">
+                Forgot password?
+              </button>
+            </div>
+
+            {notice && (
+              <p className="p-4 rounded-lg bg-green-500/10 border border-green-500/30 text-sm text-green-300">{notice}</p>
+            )}
 
             {error && (
               <motion.div

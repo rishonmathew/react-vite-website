@@ -771,7 +771,8 @@ const pageNames = {
 }
 
 function Stats({ views, bookings, contacts }) {
-  const publicViews = views.filter((v) => !v.page_path.startsWith('/admin') && !v.page_path.startsWith('/login'))
+  // Only real pages of the site count. Odd paths (bots, link previews, typos) are left out.
+  const publicViews = views.filter((v) => pageNames[v.page_path])
   const days = Array.from({ length: 30 }, (_, i) => addDays(todayIso(), i - 29))
   const dayKey = (ts) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ts))
   const counts = {}
@@ -793,7 +794,7 @@ function Stats({ views, bookings, contacts }) {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl">Website stats</h1>
-        <p className="text-ink-500">Page views over the last 30 days. Visits to the admin pages are left out.</p>
+        <p className="text-ink-500">Page views over the last 30 days. Visits to the admin pages, bots and broken links are left out.</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

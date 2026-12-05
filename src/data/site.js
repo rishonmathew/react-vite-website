@@ -21,11 +21,16 @@ export const site = {
   // TODO: the number of lenders on the broker's aggregator panel
   lenderCount: '40+',
 
-  // TODO: Australian Credit Licence details are a legal requirement for brokers.
-  // A credit representative shows their own number plus their licensee's name and ACL.
-  creditRepNumber: 'XXXXXX',
-  licenseeName: '[Licensee name]',
-  aclNumber: 'XXXXXX',
+  // Licence details, checked against ASIC's credit registers (data.gov.au) on 5 Dec 2026.
+  // A credit representative must show their own number plus their licensee's name and ACL.
+  legalName: 'Asthi Mortgage Group Ltd',
+  abn: '51 693 218 272',
+  acn: '693 218 272',
+  creditRepNumber: '575982', // the company, Asthi Mortgage Group Ltd
+  brokerCreditRepNumber: '575981', // Alfie, as an individual credit representative
+  licenseeName: 'Purple Circle Financial Services Pty Ltd',
+  licenseeAbn: '21 611 305 170',
+  aclNumber: '486112',
 
   socials: [
     { label: 'Facebook', href: 'https://facebook.com/asthimortgagegroup' },

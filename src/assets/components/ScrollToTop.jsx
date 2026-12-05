@@ -8,11 +8,15 @@ export default function ScrollToTop() {
   useEffect(() => {
     if (hash) {
       const id = decodeURIComponent(hash.slice(1))
-      // wait a frame so lazy-loaded pages have rendered
-      const t = setTimeout(() => {
+      // Lazy-loaded pages may not have rendered yet, so keep looking for up to 3 seconds
+      let tries = 0
+      let t
+      const find = () => {
         const el = document.getElementById(id)
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }, 60)
+        else if (tries++ < 30) t = setTimeout(find, 100)
+      }
+      t = setTimeout(find, 60)
       return () => clearTimeout(t)
     }
     window.scrollTo(0, 0)

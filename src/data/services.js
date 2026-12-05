@@ -50,6 +50,7 @@ export const services = [
     id: 'self-employed',
     icon: Briefcase,
     title: 'Self-employed and ABN holders',
+    navLabel: 'Self-employed',
     short: 'Banks can be tough on business owners. Specialist lenders often are not.',
     intro:
       'If your income moves around or your tax returns do not tell the whole story, the lender you pick makes all the difference. We know which lenders accept recent BAS, accountant letters or one year of financials.',

@@ -21,6 +21,8 @@ const NotFound = lazy(() => import('./pages/NotFound'))
 const Admin = lazy(() => import('./pages/Admin'))
 const Login = lazy(() => import('./pages/Login'))
 
+const trackedPaths = new Set(['/', '/services', '/calculator', '/booking', '/contact', '/about', '/legal', '/review'])
+
 function PageFallback() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center text-brand-600">
@@ -33,7 +35,8 @@ export default function App() {
   const location = useLocation()
 
   useEffect(() => {
-    trackPageView(location.pathname)
+    // Count visits to the public pages only (not staff pages, bots or broken links)
+    if (trackedPaths.has(location.pathname)) trackPageView(location.pathname)
   }, [location.pathname])
 
   const isAdmin = location.pathname.startsWith('/admin')
@@ -67,7 +70,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <ScrollToTop />
-      {isAdmin ? routes : isLogin ? <div className="theme-dark min-h-screen">{routes}</div> : <Layout>{routes}</Layout>}
+      {isAdmin || isLogin ? routes : <Layout>{routes}</Layout>}
     </MotionConfig>
   )
 }

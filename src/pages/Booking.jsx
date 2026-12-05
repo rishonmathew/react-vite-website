@@ -4,6 +4,7 @@ import { Clock, Phone, Mail, CheckCircle2, CalendarCheck, ShieldCheck } from 'lu
 import PageHero from '../assets/components/PageHero'
 import FormStatus from '../assets/components/FormStatus'
 import Spinner from '../assets/components/Spinner'
+import DatePicker from '../assets/components/DatePicker'
 import supabase from '../assets/lib/supabaseClient'
 import { site } from '../data/site'
 
@@ -76,6 +77,12 @@ export default function Booking() {
   const [loading, setLoading] = useState(false)
   const [days] = useState(() => nextBusinessDays())
   const [otherDay, setOtherDay] = useState(false)
+  // Bookings open up to three months ahead
+  const [maxDay] = useState(() => {
+    const d = brisbaneToday()
+    d.setMonth(d.getMonth() + 3)
+    return isoDate(d)
+  })
   const statusRef = useRef(null)
 
   const presetTopic = topics.find((t) => t.id === searchParams.get('topic'))
@@ -159,14 +166,13 @@ export default function Booking() {
               {otherDay ? (
                 <div className="mt-3">
                   <label htmlFor="preferred_day" className="sr-only">Another day</label>
-                  <input
+                  <DatePicker
                     id="preferred_day"
-                    type="date"
-                    name="preferred_day"
-                    min={days[0].value}
                     value={formData.preferred_day}
-                    onChange={handleChange}
-                    className="field sm:max-w-xs"
+                    onChange={(v) => setField('preferred_day', v)}
+                    min={days[0].value}
+                    max={maxDay}
+                    defaultOpen
                   />
                 </div>
               ) : (

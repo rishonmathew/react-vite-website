@@ -107,8 +107,9 @@ export default function Footer() {
       <div className="border-t border-white/10">
         <div className="wrap space-y-4 py-8 text-[13px] leading-relaxed text-brand-300">
           <p>
-            {site.name} | Credit Representative Number {site.creditRepNumber} of {site.licenseeName}, Australian Credit
-            Licence {site.aclNumber}.
+            {site.legalName} (ABN {site.abn}) is a Credit Representative (CRN {site.creditRepNumber}) of {site.licenseeName}{' '}
+            (ABN {site.licenseeAbn}), Australian Credit Licence {site.aclNumber}. {site.brokerFirstName}, our broker, is Credit
+            Representative {site.brokerCreditRepNumber}.
           </p>
           <p>
             The information on this website is general in nature and does not take into account your objectives, financial

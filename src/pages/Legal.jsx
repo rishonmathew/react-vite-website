@@ -10,10 +10,17 @@ export default function Legal() {
       icon: BadgeCheck,
       title: 'Credit licence',
       body: (
-        <p>
-          {site.name} is a Credit Representative (Credit Representative Number {site.creditRepNumber}) of {site.licenseeName},
-          Australian Credit Licence {site.aclNumber}.
-        </p>
+        <>
+          <p>
+            {site.legalName} (ABN {site.abn}, ACN {site.acn}) is a Credit Representative (Credit Representative Number{' '}
+            {site.creditRepNumber}) of {site.licenseeName} (ABN {site.licenseeAbn}), Australian Credit Licence{' '}
+            {site.aclNumber}.
+          </p>
+          <p>
+            Our broker, {site.brokerFirstName}, is Credit Representative Number {site.brokerCreditRepNumber} of the same
+            licensee. You can check both numbers on ASIC’s public registers.
+          </p>
+        </>
       ),
     },
     {

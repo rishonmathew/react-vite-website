@@ -53,12 +53,12 @@ export default function Services() {
         aria-label="Loan types"
         className="sticky top-[calc(72px+env(safe-area-inset-top))] z-30 border-b border-line bg-white/95 backdrop-blur lg:top-20"
       >
-        <div className="wrap no-scrollbar flex gap-2 overflow-x-auto py-3">
+        <div className="wrap no-scrollbar flex gap-2 overflow-x-auto py-3 pr-8 lg:flex-wrap lg:justify-center lg:overflow-visible lg:pr-0">
           {services.map((s) => {
             const Icon = s.icon
             return (
               <a key={s.id} href={`#${s.id}`} className="chip shrink-0 whitespace-nowrap">
-                <Icon className="h-4 w-4 text-brand-600" /> {s.title}
+                <Icon className="h-4 w-4 text-brand-600" /> {s.navLabel || s.title}
               </a>
             )
           })}
